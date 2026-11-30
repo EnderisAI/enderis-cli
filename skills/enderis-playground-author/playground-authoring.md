@@ -170,7 +170,15 @@ services:
   `assistant`.
 - `services` holds each service's starting records, in the shape the
   service schemas give. Leave it out when the agent uses no services.
-- `epoch` sets the playground clock. Date every record relative to it.
+- The app's own database, declared in `.enderis/datastores/<name>/datastore.md`,
+  is seeded the same way: `services.<name>` holds `{table: [rows]}`, with the
+  tables and columns in that folder's `tables.json` (written by
+  `enderis datastore build <name>`). The consistency check does not read these
+  rows; the database checks them when the run loads them. Run
+  `enderis datastore check <playground>` to see each row it refuses and each
+  generated value it computes, without a run.
+- `epoch` sets the playground clock. Date every record relative to it. A
+  playground that seeds the app's own database must set it.
 - `description` is a note for the people who build and review the
   playground. Say there which data is simulated. Agents and evals do not see it.
 - Gmail creates only its basic system labels (`INBOX`, `SENT`, `DRAFT`,

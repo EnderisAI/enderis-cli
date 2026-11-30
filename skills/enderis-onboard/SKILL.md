@@ -33,9 +33,11 @@ Use the CLI throughout; do not set up MCP or restart the session.
 - Run the repository agent with production settings in the launch environment.
   Never use its demo, test, offline, mock or sample mode, a hosted copy, or a
   new agent made from its prompt. Let its real clients reach Enderis adapters.
-- The app's own datastore is outside Enderis simulation: use its local database
-  or its own local fallback store as it normally runs locally. That is not demo
-  mode; the rule above forbids replacing its model, tools or outside services with fakes.
+- The app's own datastore is not an outside service. When the app keeps its
+  records in Postgres, declare it as step 2's "The app's own database" says, so
+  each run starts from seeded rows. Otherwise use its local database or its own
+  local fallback store as it normally runs locally. That is not demo mode; the
+  rule above forbids replacing its model, tools or outside services with fakes.
 - A person approves each sign-in in the browser. Never approve it for them.
 - After a failure, run `enderis faq` and read the matching entry before retrying.
   Change what caused the failure; never repeat a failing command unchanged.
@@ -200,6 +202,27 @@ allow:
 ---
 ```
 Run `enderis onboard . --json` again until `declaration_errors` is empty.
+
+### The app's own database
+
+Find where the app keeps its records: its database URL variable, its compose
+database service, its migration command. When that is Postgres, write
+`.enderis/datastores/<name>/datastore.md` (full syntax: [the app's own database](https://enderis.ai/docs/agents/onboarding#the-apps-own-database)):
+
+- `name` (lower-case letters, digits and `_`, starting with a letter; the
+  folder's name) unique in the workspace, `engine: postgres`, and the `image` the app
+  uses (its own image when it needs extensions).
+- `env`: each variable the app reads for its address, as a template such as
+  `DATABASE_URL: "{url}"`. For a compose app, `service:` names the database service.
+- `schema.command`: the app's own migration command, run from the package
+  folder; `schema.inputs`: the migration files.
+
+Then run `enderis datastore build <name>` and
+`enderis import .enderis/datastores/<name>`, and onboard again. When the app
+reads its database address from a config file, not the environment, a run
+cannot point it at its own database: report that gap and do not declare it.
+Never change the app's config to make it fit. A store that is not Postgres
+runs as it normally runs locally; report that the evals cannot seed it.
 
 ## 3. Connect boundaries and check onboarding again
 

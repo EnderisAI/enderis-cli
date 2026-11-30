@@ -68,6 +68,15 @@ with a complete example that imports as it is: start from it.
   one and names the default persona `enderis-everyday@1`.
 - **Real-sounding names.** No acme, example, test or foo, for people or
   domains.
+- **Seed the app's own database like a service.** A database declared in
+  `.enderis/datastores/<name>/datastore.md` takes rows under `services.<name>`
+  as `{table: [rows]}`, with the table and column names in that folder's
+  `tables.json` (written by `enderis datastore build <name>`). A playground
+  that seeds one must set `epoch:`. Import does not check these rows; the
+  database does. Run `enderis datastore check <playground>` before any run: it
+  prints each row the database refuses and each generated value it computes.
+  Never seed a random id (`gen_random_uuid()`, app-side `uuid4`) that an
+  evaluator must match.
 - **Audit before evals.** A fresh session that did not build the playground
   checks a sample of sourced facts against their sources, and checks that the
   `description` names the simulated data and no record text says so. Fix what it finds, re-import, then write

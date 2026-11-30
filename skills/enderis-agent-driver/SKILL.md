@@ -371,7 +371,9 @@ ready: /healthz
   Enderis starts the services with no profile plus the front door's profiles.
   It publishes only the front door's port, on a free loopback port, and
   removes every other published port. No service restarts. Database and cache
-  services start empty for the run. After the run, Enderis removes the
+  services start empty for a run that seeds nothing. A database declared in
+  `.enderis/datastores/<name>/datastore.md` with `service:` starts from its
+  template with the eval's rows, before the other services. After the run, Enderis removes the
   containers, networks and volumes. If the command is killed, the next
   `enderis run` of the agent removes them.
 - Images are built once per command, by its first run (up to 45 minutes);
@@ -479,7 +481,8 @@ cannot load its guard there, so it holds the app in a box:
   app. A failure stops the run and names the engine. A passing run has
   `network_contained: true`.
 - While a command's runs go on, Enderis prepares the next runs' boxes (gate,
-  test, databases started, the app's containers created), at most
+  test, databases started, the app's containers created; a seeded database is
+  only created, since its rows come with the run), at most
   `--parallel` of them. Each box serves one run; the app starts when its run
   begins.
 - The gate image is built on this machine from the CLI release's gate program,

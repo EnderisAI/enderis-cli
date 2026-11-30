@@ -261,6 +261,13 @@ lists the real names. A typo in a `where=` or `containing=` key matches nothing,
 so `assert_exists` fails and `assert_absent` passes vacuously. Check every field
 name against `playground.yaml` yourself.
 
+**The app's own database: match rows by content.** For a database the agent's
+repository declares in `datastore.md`, find a row by what the agent was asked to
+change (an email, a seeded order number), never by an id the database made.
+`db.service(name).changed_tables()` lists the tables that changed. Only evidence
+tables and seeded tables have rows; reading another one fails. Rules:
+https://enderis.ai/docs/evals/assertions#the-apps-own-database.
+
 **Escalations are outcomes.** For an agent run through a driver, `run.outcomes`
 lists each `{kind: "escalated", channel, reason, wake}` the agent reported. Grade
 a hand-off to a human there.

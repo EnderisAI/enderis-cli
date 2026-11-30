@@ -428,10 +428,21 @@ over a built-in service").
   skill has the full declaration format ("Declare a REST API boundary").
 
 After any change to a file in `.enderis/services/<service>/`, import again.
-Import stores or reuses an adapter revision, and a connection stays on the
-revision it was set to: run
-`enderis connections set <boundary> --adapter <service>-<short>` again (for a
-REST boundary too). A run uses the interface code of that revision. The
+Import stores or reuses an adapter revision and moves every simulated
+connection that uses the interface to the newest revision, also when nothing
+changed, so importing again repairs a connection left behind. It prints one
+line per moved connection, in interface versions. A live, read-only or
+own-host connection stays where it is. A change that keeps every tool, schema, route and auth as it was (a
+comment, a behavior fix) breaks no eval. A change to the surface breaks the
+evals pinned to the older version, and they say to update them:
+`enderis evals repin <eval>` moves the pins the agent cannot run to the
+latest version, when the agent's connections run it. When the reason names no
+command (a read-only connection left on an older version), set the eval's pin
+to the version it gives. After a repin, the web app has a newer eval version
+than the repository, so the next
+`enderis import` of that eval reports a conflict: run `enderis pull` in the
+folder you onboarded to write it into `.enderis/evals/`, then commit. A run
+uses the interface code of the connection's revision. The
 operations and records come from the service version that the playground
 pinned when it was imported, so after a change to `behavior.py`, import the
 playground and its evals again too.
