@@ -72,7 +72,11 @@ with a complete example that imports as it is: start from it.
   `.enderis/datastores/<name>/datastore.md` takes rows under `services.<name>`
   as `{table: [rows]}`, with the table and column names in that folder's
   `tables.json` (written by `enderis datastore build <name>`). A playground
-  that seeds one must set `epoch:`. Import does not check these rows; the
+  that seeds one must set `epoch:`. For an agent on `clock_source: run`, the
+  app and the database start at the epoch when the playground seeds every app
+  database the agent declares, so the app's own timestamps
+  (`now()`, `created_at` defaults) fall on the playground's date; on the real
+  clock they carry today's date. Import does not check these rows; the
   database does. Run `enderis datastore check <playground>` before any run: it
   prints each row the database refuses and each generated value it computes.
   Never seed a random id (`gen_random_uuid()`, app-side `uuid4`) that an

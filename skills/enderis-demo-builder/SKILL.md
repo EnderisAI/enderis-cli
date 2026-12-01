@@ -119,7 +119,8 @@ standards/<name>.py               # optional checks every run is graded on
 reads only `services/`, `personas/`, `playgrounds/`, `agents/` and `evals/`,
 plus the agent's `standards:` file. It reads each service, playground and eval
 only from its own folder, and fails one with a symbolic link that leads out
-of it. Customer material reaches Enderis only where you put it into those
+of it; only an eval's `playground:` and `evaluator:` files may be elsewhere in
+the repository. Customer material reaches Enderis only where you put it into those
 files: the agent's prompt, the evals, and the playground (for example a
 policy document seeded into `doc_library`).
 

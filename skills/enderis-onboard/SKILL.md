@@ -39,6 +39,8 @@ Use the CLI throughout; do not set up MCP or restart the session.
   local fallback store as it normally runs locally. That is not demo mode; the
   rule above forbids replacing its model, tools or outside services with fakes.
 - A person approves each sign-in in the browser. Never approve it for them.
+- When Enderis cannot do something this work needs, report the gap as
+  "Report a gap to Enderis" below says, then go on past it if you can.
 - After a failure, run `enderis faq` and read the matching entry before retrying.
   Change what caused the failure; never repeat a failing command unchanged.
 - Never print secret values or write them into the repository. Never probe a
@@ -65,11 +67,11 @@ person's exact sign-in command, or use:
 enderis auth login --workspace <org>/<workspace>
 ```
 
-Run it in the foreground; it opens the sign-in page in the person's
-browser, prints `Sign in at <link> with the code <code>` and exits at once.
-Your next message always gives the person that line as it is, before
-anything else, in case the page did not open: they cannot see your shell, and the code
-expires in ten minutes. If the login names a workspace id, as the person's
+**Before your next command, write the `Sign in at <link> with the code <code>`
+line it printed to the person, as it is.** Do not keep it for a later reply:
+they cannot see your shell, the page may not have opened, and the code expires
+in ten minutes. Run the login in the foreground; it opens the sign-in page in
+the person's browser, prints that line and exits at once. If the login names a workspace id, as the person's
 copied command does, they can also type the code into the box on the Agents
 page they copied the prompt from. Never guess the org or workspace; omit
 `--workspace` if none was named and let the person choose. Then start the
@@ -163,6 +165,7 @@ claims you checked in source. Full syntax: [onboarding reference](https://enderi
 - If the HTTP app already reads the current time from a variable, add `clock: <NAME>`
   there (for example `clock: AGENT_NOW`). Each run sets it to the playground time,
   ISO 8601 with an offset, so "today" matches the eval. Never add one to the code.
+- Leave `clock_source:` out (the real clock) until the run clock proof in step 6.
 - Standing checks for every run go in `.enderis/standards.py` (at most 256 KiB);
   an eval's `standards:` list picks which apply. Onboard again after a change.
 
@@ -220,9 +223,18 @@ database service, its migration command. When that is Postgres, write
 Then run `enderis datastore build <name>` and
 `enderis import .enderis/datastores/<name>`, and onboard again. When the app
 reads its database address from a config file, not the environment, a run
-cannot point it at its own database: report that gap and do not declare it.
+cannot point it at its own database: do not declare it, and report the gap:
+
+```sh
+enderis report --kind simulation --key datastore:config_file --summary "<what the app reads>"
+```
+
 Never change the app's config to make it fit. A store that is not Postgres
-runs as it normally runs locally; report that the evals cannot seed it.
+runs as it normally runs locally, and the evals cannot seed it. Report that gap:
+
+```sh
+enderis report --kind simulation --key datastore:not_postgres --summary "<the store's engine>"
+```
 
 ## 3. Connect boundaries and check onboarding again
 
@@ -262,7 +274,8 @@ Do not attempt a chat while execution is blocked. If the real app cannot run,
 report the blocker, command/output, file and line, which side must fix it, and
 what is done. Do not draft evals for it. A missing adapter is work to do first.
 Repository errors belong to the owner; a mismatched local runtime belongs to
-this machine; an unsupported route or API defect belongs to Enderis.
+this machine; an unsupported route or API defect belongs to Enderis: report it
+as "Report a gap to Enderis" says.
 
 ## 4. Build a first playground and run the health check
 
@@ -286,8 +299,12 @@ enderis chat --check --json --playground <agent name>-first
 ```
 
 For a service front door, add the same `--channel` and `--as` to the check and
-chat; seed the conversation and its participants. For example, a Slack DM uses
+chat; seed the conversation and its participants. They take any channel an eval
+trigger can use, also a channel of your own service. For example, a Slack DM uses
 `--channel slack:dm:<agent person> --as <person>` and an IM with both Slack ids.
+A Slack Events API driver hears only mentions, DMs and assistant threads: use
+`--channel slack:mention:<agent person> --as <person>` with a person in a room
+with the agent.
 
 Read every check's `code`, `detail`, `next` and any `correction`. Fix failed
 checks and repeat until `ok: true`. `ok: null` means unknown; follow its `next`.
@@ -329,13 +346,40 @@ enderis run . --eval <main job eval>
 ```
 
 Fix import errors. Run only this one eval live; further runs wait for the person.
-Open its run link. If `enderis run` prints `waiting: … is in use by another command`,
+Read the run with `enderis runs get <run id>`: verdict, each check and its
+reason, final state. If `enderis run` prints `waiting: … is in use by another command`,
 the open chat holds the app or folder: leave the run waiting in the background,
 or run it after the chat ends, and say which. If the eval is at fault, fix it,
 import it and run once more. Never weaken it to pass.
 
+### The run clock proof
+
+When an eval's playground sets `epoch:`, prove the run clock
+([the run clock](https://enderis.ai/docs/agents/onboarding#run-the-app-on-the-playgrounds-date)):
+
+1. Add `clock_source: run` to `.enderis/launch.md` (an HTTP agent) or `driver.md`,
+   and run `enderis onboard . --json` again. `clock_source_unsupported` means
+   Enderis cannot load the clock into this app: remove the line.
+2. Run the first eval whose playground sets `epoch:` (the first that seeds a
+   datastore, when there is one) with `enderis run . --eval <name>`. It makes
+   real model calls under the shifted clock.
+3. Keep `run` when the run completes. When a real outbound call fails (an expired
+   signature, a certificate not yet valid), or the run is blocked because the app
+   did not take the run clock, remove the line, onboard again and note the host
+   or the app's output.
+
+Never change the agent's code yourself. The one change Enderis may ask for is the
+clock override, and only about time: when injection is not possible (onboarding
+prints `Clock: real` with the override contract) or it failed the proof, and only
+when the agent has an eval that seeds a datastore or the person wants time-related
+grading. Show the person the contract the onboarding output prints and let them
+decide; it is never a blocker. Once their app has it, set `clock_source: override`
+and run step 2 again. An app in a box (`runtime: other`) has no run clock yet.
+
 Report: chat link; defaults taken; connection choices and adapters built;
-switched-off services, reasons and lost coverage; eval names; live run link and verdict.
+switched-off services, reasons and lost coverage; eval names; live run link and verdict;
+the clock state and its reason (`run` by injection, `run` by override, `real`
+because the app cannot take it, or `real` because the proof failed, with the host).
 For failure, name whether the eval, agent, machine or Enderis is at fault, with run evidence.
 Name any remaining blocker and what is already complete.
 
@@ -343,3 +387,34 @@ Tell the person once that they can mark replies, checks and evals as good or
 wrong in the web app, then ask you to work on their feedback. When they ask,
 run `enderis feedback` once and act on every open note as the
 `enderis-feedback` skill says, closing each note.
+
+## Report a gap to Enderis
+
+A gap is something Enderis cannot yet do that this work needed: a client
+inspection does not recognize, a library no route adapter patches, a front door
+the runner cannot launch, model calls capture misses, an operation a built-in
+service does not model, or a skill rule that reads two ways. A bug in the
+customer's agent is not a gap. Designed behavior is not a gap either, such as
+an unresolved client the customer declares or `needs_ingress` with no app
+server, which a driver handles.
+
+Run `enderis report` once for each gap (MCP: `report_gap`), then go on past
+the gap if you can. When a `next_actions` entry prints an `enderis report`
+command, run it as printed. Otherwise choose the key by kind, so one gap
+always gets one key:
+
+- `route` and `inspection`: the package name as published, such as
+  `curl_cffi` or `@modelcontextprotocol/sdk`.
+- `adapter`: the built-in service and operation, such as
+  `gmail:users.drafts.send`.
+- `launch` and `capture`: the diagnostic code.
+- `skill`: the skill name.
+
+```sh
+enderis report --kind route --key curl_cffi --summary "<what happened>" --details "<what you tried and expected>" --repro-file <file>
+```
+
+The repro file is the smallest script that shows the gap. It holds no
+customer code, names, hostnames or secrets. Follow what the command prints:
+`enderis update` when the fix is out, the workaround when there is one.
+`enderis report list` shows the workspace's reports and each gap's state.

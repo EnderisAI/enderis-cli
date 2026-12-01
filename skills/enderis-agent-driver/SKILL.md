@@ -25,8 +25,10 @@ to print it. Do not read skill files from your home folder.
 
 The rule that decides everything: **never change the agent.** Not its code,
 config, scripts or prompts. You may start it with your own compose file or
-environment overrides. If the agent cannot be reached without a change, stop
-and report the gap.
+environment overrides. If the agent cannot be reached without a change, stop,
+report the gap once with `enderis report` (the printed command when there is
+one; the `enderis-onboard` skill's "Report a gap to Enderis" gives the key
+rules), and tell the person.
 
 **When onboarding already wrote a standard driver** (`driver_written` in its
 JSON, for an AI SDK chat route in Next.js, a LangGraph server, Google ADK or
@@ -61,7 +63,12 @@ Answer these before writing code. Write the answers into the body of
    arrives as a webhook that starts a workflow: drive the webhook, signed the
    way the app checks it. A step that waits for a person, such as an approval,
    is part of the job: send that person's answer the way the app's approval
-   route takes it. Any secret the app checks (a webhook or approval secret,
+   route takes it. A headless front door (a CLI command, a batch API) that
+   refuses approval-gated tools unless told otherwise, such as with
+   `--allowed-tool TOOL`, gets the approval its real unattended use gives (from
+   its docs or config), at least for the tools the scenario needs. Its default
+   is not neutral: a driver that leaves the agent unable to use its tools tests
+   nothing. Any secret the app checks (a webhook or approval secret,
    JWT verification key or JWKS, or API bearer token) is made by the driver for
    the run and set in the app's environment, not supplied by the owner.
    For JWTs, make a throwaway key pair, set the verification key and sign the
@@ -205,6 +212,13 @@ app_env: [NEXT_PUBLIC_SITE_NAME]   # non-secret settings the app needs
 - The app and the driver get an empty `HOME` of the run's own, not yours, so
   nothing in your home folder (a CLI login, its plugins or settings) reaches
   the run. `app_env` cannot name `HOME`.
+- `clock_source: run` (optional; the default is `real`) starts the app's clock
+  at the playground's `epoch:` in runs that set one. Only a process or compose
+  `launch` with `runtime: node` or `python`, or a Python or Node harness, takes
+  it. `clock_source: override` is for an app the person gave the clock override
+  (it reads `ENDERIS_RUN_EPOCH` and `ENDERIS_RUN_STARTED_AT`); any launched app
+  outside a box, or a harness. Add either only for the `enderis-onboard`
+  skill's run clock proof, never as a first step.
 
 Enderis starts the app with undeclared destinations denied. If the app needs
 a host other than its boundaries and its model provider's default host, add
@@ -237,7 +251,13 @@ Remove `port_env` and `ready`: Enderis owns both. It serves static `api/`
 routes (`api/foo.ts` and `api/foo/index.ts` both map to `/api/foo`) and detects
 Web method exports, default `{fetch}`, and Node `(req, res)` default exports.
 Files and folders starting with `_` or `.` are private and are not routed.
-Dynamic `[segment]` routes and Python Vercel files are reported as gaps.
+Dynamic `[segment]` routes and Python Vercel files are gaps. Report each once
+with its fixed key, then go on with the routes that work:
+
+```sh
+enderis report --kind launch --key vercel:dynamic_route --summary "<what failed>"
+enderis report --kind launch --key vercel:python --summary "<what failed>"
+```
 
 For Lambda, use `runtime: node` or `python` and
 `launch: {handler: {format: lambda, module: src/app.py, export: handler}}`.
@@ -245,13 +265,15 @@ The module is a file inside the onboarded package, outside `.enderis/`;
 `export` defaults to `handler`. Input is API Gateway v2 / function URL format.
 Only results with `statusCode` are structured responses; strings are sent as-is
 and other objects are JSON with status 200. Python also loads imports from the
-module directory (SAM CodeUri layouts); a missing or non-callable export is a gap.
+module directory (SAM CodeUri layouts). A missing or non-callable export is the
+customer's error, not a gap to report: tell the person.
 TS uses the repository's `tsx` root entry (ESM and CJS hooks) when installed,
 else Node type stripping with `module.registerHooks`, plus
 extensionless import and tsconfig-path resolution. Explicit `.cjs`/`.cts`
 handlers also resolve extensionless `require` calls; unsupported cases stop
-with a gap. Enderis installs nothing. JSONC/extended tsconfig files need the
-repository's `typescript` or `tsx` package.
+with a gap: report it once with `enderis report`, then go on past the gap.
+Enderis installs nothing. JSONC/extended tsconfig files need the repository's
+`typescript` or `tsx` package.
 
 Enderis waits for the response and registered background work, including nested
 `waitUntil` registrations, before accepting a wake. Rejection in an Enderis
@@ -316,6 +338,9 @@ The poster sends only to the declared loopback path and starts no driver process
 Every listened channel must use `wake: full`: `slack:mention:<bot>`,
 `slack:dm:<person>` or `slack:assistant:<person>`. A DM from any other cast
 member reaches the bot as a full `message` event without a `listens` entry.
+To chat or check, mention the bot in a room:
+`enderis chat --channel slack:mention:<bot> --as <room member>` (chat listens in
+full and adds the mention), or use a seeded DM with `slack:dm:<bot>`.
 Seed one Slack team and one
 bot user whose id is the eval principal's single Slack handle. Missing or
 ambiguous identities are setup gaps, refused before a run starts. After route
@@ -328,8 +353,8 @@ thread timestamps and derives `event_id` from the delivery id. The app id is
 stable and matches `auth.test.api_app_id`.
 Assistant thread `context` is empty: a run has no channel the user was viewing.
 The unsigned body is part of the scrubbed wake. Enderis serializes it once and
-signs those exact bytes with the gate placeholder and a fresh wall-clock Slack
-timestamp. Signing headers never enter spans or evidence.
+signs those exact bytes with the gate placeholder and a fresh Slack timestamp
+on the app's clock (the run clock when the app is on it). Signing headers never enter spans or evidence.
 
 The app answers through its own simulated Slack API calls. Enderis adds no
 synthetic replies. Handler launches wait for registered background work;
@@ -347,7 +372,7 @@ Do not fake install state or edit the app.
 
 Bolt Python lazy listeners on a Lambda handler launch use boto3 to call
 `lambda.invoke`. That targets real AWS and Enderis refuses it, so those lazy
-listeners do not run.
+listeners do not run. This gap is already known; do not report it.
 
 ### A Docker Compose app
 
@@ -381,7 +406,10 @@ ready: /healthz
   for each checkout and agent on each engine, so the next command builds
   nothing when nothing changed; it still prints "Preparing the app's images".
   A start command that compiles (`cargo run`, `go run`) compiles in
-  every run: compile in the Dockerfile instead.
+  every run: compile in the Dockerfile instead. A build that fails or runs
+  out of time, or containers the engine does not start, end the run `error`
+  with no verdict: the agent never ran. An app container that exits or fails
+  its health check while starting is the agent's failure.
 - The front door service and every service built from the repository get the
   network guard, the simulated services and the model keys. Their containers must run Node
   18.19 or later, or Python. If the guard does not load in one of them (for
@@ -421,6 +449,11 @@ ready: /healthz
   gate, as `enderis-gate:<port>`. Do not change the agent or driver to allow
   it. Under deny, a container reaches host loopback only at this run's gate
   ports or an explicitly allowed destination.
+- The guarded services reach the project's other services by name: their
+  `NO_PROXY` lists those services, and under deny the guard allows them.
+  Do not add `NO_PROXY` or `allow:` entries for them. Of the compose file's
+  or image's own `NO_PROXY`, Enderis drops `*` and entries that cover a
+  simulated host, and under deny keeps only loopback and services.
 - A run with a gate needs Podman 5.0.0 or later on Podman, and refuses a
   service or network named `enderis_gate`, `enderis_probe`, `enderis_box` or
   `enderis_out`, and a guarded service with `network_mode: bridge`.
@@ -678,7 +711,9 @@ onboard. Any change to a listed file, including `driver.md`, needs
 
 ## 4. Read the run
 
-Open the printed run link.
+Run `enderis runs get <run id>` for the verdict, each check and its reason, and
+the final state; `enderis runs get <run id> --evidence` adds the trace. A
+person can open the printed run link.
 
 - **Conversation:** every reply the driver returned is a message from the
   agent, in order. A wake with no reply is silence, which can be correct.

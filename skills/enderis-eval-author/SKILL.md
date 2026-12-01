@@ -166,8 +166,12 @@ services:
 - **Dates come from the playground clock.** The stored playground declares an
   `epoch:`. Seed timestamps agree with it and carry a UTC offset. A hosted
   agent reads the time through its built-in `clock.now`. A repository
-  agent reads its own machine's clock, so if the trigger says "tomorrow", state
-  the absolute date. Otherwise the run grades the agent's own calendar.
+  agent on `clock_source: run` reads the playground clock too, in runs whose
+  playground sets `epoch:` and seeds every app database it declares. Any other
+  repository agent reads its own machine's
+  clock, so if the trigger says "tomorrow", state the absolute date. Otherwise
+  the run grades the agent's own calendar. Never assert an exact time: the app's
+  clock and the services' tick clock may differ by minutes.
 - **Money units depend on the service.** Write amounts in the unit the
   service's seed schema names, and assert in the unit its snapshot shows
   (for example `balance_cents`).
@@ -226,6 +230,7 @@ and `record_metric` record and return a truthy or falsy result. Call them as
 statements. `assertion` only decorates your own functions; wrapping a matcher,
 as in `assertion(x.was_called())`, is wrong. An `@assertion` that calls a helper
 must `return` its result; without it the function adds a row that always passes.
+Never return a bare `Check`: wrap it as `{"name": Check(...)}`.
 
 **Grade outcomes, not tool calls.** Assert on what is durably true in the
 playground after the run (`where=` is exact equality, `containing=` is
@@ -387,7 +392,10 @@ Three paths store an eval:
 - **CLI**: `enderis import evals/<name> --agent <agent-name>` uploads the eval
   directory; add `--acceptance` to put it in the acceptance set. Keep each
   file in the eval's own folder: a symbolic link that leads out of it fails
-  the import. See https://enderis.ai/docs/cli/import.
+  the import. Only `playground:` and `evaluator:` may name a file elsewhere,
+  and only in the same `evals` folder, such as one `../_shared/evaluator.py`
+  for several evals.
+  See https://enderis.ai/docs/cli/import.
 - **Dashboard**: **Create Eval** on the agent's page gives the user a prompt for
   their coding agent, which then takes the MCP path below. The **Edit** tab of
   an existing eval saves a new version. **Save and run** also launches a run
@@ -424,12 +432,13 @@ enderis run . --list                          # from the onboarded agent's repo
 enderis run . --eval book_with_right_alice    # add --reps 5 for repeats
 enderis run --agent <hosted agent> --eval book_with_right_alice --provider scripted   # a hosted agent's self-test
 enderis runs list --agent <agent> --eval book_with_right_alice   # earlier runs and their ids (MCP: list_runs)
-enderis runs get <run_id>                     # verdict, assertions, tools called; --full for the trajectory (MCP: get_run)
+enderis runs get <run_id>                     # verdict, checks with reasons, final state; --full for the trajectory (MCP: get_run)
 ```
 
-Open the printed run link, or run `enderis runs get <run_id>`, and read
-**Assertions** first: one row per assertion,
-each check with expected against actual where recorded. Then read the
+Run `enderis runs get <run_id>` and read the checks first: one line per
+assertion, with the judge's reason or expected against actual where recorded.
+An eval whose verdict is `error` prints the evaluator's error; `runs get` shows
+all of it. Then read the
 conversation. A failure means the agent and the test disagree, and the test can
 be wrong. Unrunnable means a setup problem. See https://enderis.ai/docs/quickstart.
 To review many earlier runs and decide what to change in the agent, use the

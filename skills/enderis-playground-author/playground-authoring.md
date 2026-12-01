@@ -178,7 +178,9 @@ services:
   `enderis datastore check <playground>` to see each row it refuses and each
   generated value it computes, without a run.
 - `epoch` sets the playground clock. Date every record relative to it. A
-  playground that seeds the app's own database must set it.
+  playground that seeds the app's own database must set it. A repository agent
+  on `clock_source: run` starts its own clock, and its seeded databases' clocks,
+  at the epoch, in a run that seeds every app database it declares.
 - `description` is a note for the people who build and review the
   playground. Say there which data is simulated. Agents and evals do not see it.
 - Gmail creates only its basic system labels (`INBOX`, `SENT`, `DRAFT`,

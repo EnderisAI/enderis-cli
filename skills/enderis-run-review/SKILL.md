@@ -46,13 +46,15 @@ agent), so you can see which evals have no runs.
 ## 3. Read each run, not only the verdict
 
 ```sh
-enderis runs get <run_id> [<run_id>...]          # verdict, assertions, tools called
+enderis runs get <run_id> [<run_id>...]          # verdict, checks and their reasons, final state
 enderis runs get <run_id> --full                 # the whole trajectory, as JSON
 enderis runs get <run_id> --evidence             # the evidence as readable text
 ```
 
-`enderis runs get` gives each assertion's result and the tools the agent
-called in order. `--full` gives the whole trajectory: the agent's messages,
+`enderis runs get` gives the verdict, how the run ended, each assertion's
+result with its reason (a judge's reason, expected against actual, an error),
+the evaluator's error, the tools the agent called in order, what changed in
+the playground and the run page link. `--full` gives the whole trajectory: the agent's messages,
 its tool calls with their arguments and results, and each assertion's result.
 `--evidence` gives one text with what the eval tests, the agent's
 instructions, each assertion's result, the playground diff, the starting

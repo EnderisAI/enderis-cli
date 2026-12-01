@@ -396,9 +396,12 @@ including one refusal. Run it from `.enderis/`, where the CLI finds
 ```
 
 Each case prints `pass` or `FAIL` with the first mismatch. Fix the service
-until every case passes. For your own service the test calls its operations
-(`<service>.<op>`), not the interface's tools; the first chat tests the
-tools. Only an interface over a built-in service is tested by tool name.
+until every case passes. A call names an operation (`<service>.<op>`) or an
+interface tool by its `@tool` name, with the arguments the route passes (path,
+query and body together). A reply with status 400 or more is the call's error
+(`HTTP <status>: <body>`), so test the interface's error replies too. `--json`
+prints each call's reply and the final records, to compare with a recorded real
+reply.
 
 ## 4. Import and connect
 
@@ -433,8 +436,9 @@ connection that uses the interface to the newest revision, also when nothing
 changed, so importing again repairs a connection left behind. It prints one
 line per moved connection, in interface versions. A live, read-only or
 own-host connection stays where it is. A change that keeps every tool, schema, route and auth as it was (a
-comment, a behavior fix) breaks no eval. A change to the surface breaks the
-evals pinned to the older version, and they say to update them:
+comment, a behavior fix) breaks no eval, and neither does one that only adds
+tools. Any other change to the surface (a tool removed, or a changed schema,
+route or auth header) breaks the evals pinned to the older version, and they say to update them:
 `enderis evals repin <eval>` moves the pins the agent cannot run to the
 latest version, when the agent's connections run it. When the reason names no
 command (a read-only connection left on an older version), set the eval's pin
