@@ -4,6 +4,7 @@ description: Delivers Slack Events API input through Enderis's built-in poster.
 front_door: production
 app: launched
 isolation: exclusive
+sample_message: "Hello! What can you help me with?"  # TODO: a message a real user sends that this agent can answer
 runtime: node
 launch: {handler: {format: vercel}}
 events:

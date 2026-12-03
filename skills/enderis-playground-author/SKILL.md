@@ -78,7 +78,8 @@ with a complete example that imports as it is: start from it.
   (`now()`, `created_at` defaults) fall on the playground's date; on the real
   clock they carry today's date. Import does not check these rows; the
   database does. Run `enderis datastore check <playground>` before any run: it
-  prints each row the database refuses and each generated value it computes.
+  prints each row the database refuses and each generated value it computes,
+  and says when it could not reach the database at all (no row was checked).
   Never seed a random id (`gen_random_uuid()`, app-side `uuid4`) that an
   evaluator must match.
 - **Audit before evals.** A fresh session that did not build the playground

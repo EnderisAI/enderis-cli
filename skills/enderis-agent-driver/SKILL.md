@@ -55,6 +55,9 @@ Answer these before writing code. Write the answers into the body of
 
 1. **Why inspection missed it.** Read `enderis inspect <path> --json`. Note the
    blocker (`no_agent_target`, `needs_ingress`, `needs_worker`) and the reason.
+   If the repository has an app server inspection did not take for the front
+   door (such as a FastAPI or Express route), report that once:
+   `enderis report --kind inspection --key <server package, such as fastapi> --summary "<what inspection missed>"`.
 2. **Front door.** Is there an entry point real users reach (a webhook, a chat
    API)? Or only a test harness (a simulator, an events API)? Prefer the real
    one. Set `front_door: production` or `harness` honestly; the run page shows it.
@@ -138,6 +141,11 @@ Then:
   the driver directory), the `settings` it reads (environment variable names
   file the driver needs). Set `app: launched` (section "A launched app") as
   triage item 3 says, and keep `isolation: exclusive`.
+- `sample_message:` (optional) is a message a real user sends that the agent
+  can answer, such as `/review acme/api#12` for a pull-request bot.
+  `enderis chat --check` sends it instead of its plain greeting, and
+  `enderis chat` shows it as an example. Set it whenever the greeting is not
+  something the agent takes. It is part of `driver.md`, so onboard again after a change.
 - Optional `timeout:` is seconds per wake answer: default 300, allowed 1..=3600; use 600 for a ten-minute agent, then onboard again. It sets `ctx.request_timeout` and the driver, HTTP and settle budgets.
 - `driver.py`: change the requests marked TODO. Keep these parts as they are:
   - every chat id or user id comes from `ctx.run_id`;
@@ -152,9 +160,12 @@ Then:
   - escalations name the channel (`escalate(wake["channel"], reason)`);
   - the app's outbox is acknowledged, by message id, only for wakes up to
     `ctx.accepted_through`;
-  - an unreachable or failing app raises `AgentError`; an app that does not
+  - an app that is down or crashing raises `AgentError`; an app that does not
     answer in time raises `AgentTimeout`. Any other exception is reported as
     a driver bug.
+  - a message the agent cannot use is not an agent failure. Answer the way the
+    product does (its usage reply), or use a sensible default. `AgentError`
+    ends the chat or run.
 
 The CLI provides `enderis.driver` to the driver when it starts it. You do not
 install anything. `print` and the output of programs the driver starts go to
@@ -201,7 +212,9 @@ app_env: [NEXT_PUBLIC_SITE_NAME]   # non-secret settings the app needs
 - `app_env`: only settings the app needs that are not secret. Never list a
   model key, a boundary gate or a secret: model keys reach the app from
   onboarding, and gate variables are set by Enderis. Simulated secret gates get
-  deterministic placeholders shaped for the service's credentials.
+  deterministic placeholders shaped for the service's credentials. `NODE_ENV`
+  may be listed; `NODE_OPTIONS`, `NODE_PATH` and `NODE_EXTRA_CA_CERTS` are
+  Enderis's.
 - The driver reads the app's address from `ENDERIS_APP_URL`. Do not list it
   in `settings`, and never list a model key or the gate variable of a simulated
   or switched-off service there: onboarding refuses it.
@@ -398,13 +411,20 @@ ready: /healthz
   removes every other published port. No service restarts. Database and cache
   services start empty for a run that seeds nothing. A database declared in
   `.enderis/datastores/<name>/datastore.md` with `service:` starts from its
-  template with the eval's rows, before the other services. After the run, Enderis removes the
+  template with the eval's rows, before the other services. It keeps its
+  service name, and the front door's service gets each variable in the
+  datastore's `env:`, filled with that service's address, as the template's
+  schema command does.
+  After the run, Enderis removes the
   containers, networks and volumes. If the command is killed, the next
   `enderis run` of the agent removes them.
 - Images are built once per command, by its first run (up to 45 minutes);
   `enderis serve` builds once per batch of runs. Enderis keeps the last build
   for each checkout and agent on each engine, so the next command builds
   nothing when nothing changed; it still prints "Preparing the app's images".
+  The files Enderis writes under `.enderis/` (`runs/`, `evals/`,
+  `playgrounds/`, each datastore's `tables.json` and `behavior.py`) are left
+  out of every build, so do not add a `.dockerignore` for them.
   A start command that compiles (`cargo run`, `go run`) compiles in
   every run: compile in the Dockerfile instead. A build that fails or runs
   out of time, or containers the engine does not start, end the run `error`
@@ -708,6 +728,8 @@ enderis run <agent-path> --eval <name>
 driver's `name`. Each name is its own agent, so keep it the same on every
 onboard. Any change to a listed file, including `driver.md`, needs
 `enderis onboard` again. Status `ready` means the driver is registered, not that the app is up.
+Onboarding is not finished until `enderis chat --check` gets a real answer from
+the agent and the first evals have run (the `enderis-onboard` skill).
 
 ## 4. Read the run
 
@@ -742,6 +764,8 @@ run appears in it.
 - Never put a secret in `driver.md`. Settings name variables; values come from
   the environment.
 - Never acknowledge the app's output for a wake Enderis did not accept.
+- Never raise `AgentError` for a message the agent cannot use; it is only for
+  an app that is down or crashing.
 - If an `enderis` command fails and the fix is not clear, run `enderis faq`
   before you try again.
 - Never commit or push unless asked.

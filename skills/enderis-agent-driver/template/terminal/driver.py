@@ -23,6 +23,8 @@ def drive(term, ctx, text):
     # term.wait(ctx.request_timeout or 300)
     # report = term.screen()  # what the CLI printed after the last keys
     # return report[report.find("Final report"):]  # the part a user reads as the answer
+    # A message that settles no prompt is not a failure: keep the CLI's defaults.
+    # AgentError ends a chat; keep it for a CLI that crashes or exits.
     raise AgentError("TODO: answer the CLI's prompts in drive()")
 
 

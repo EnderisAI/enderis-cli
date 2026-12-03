@@ -12,6 +12,12 @@ description: >-
 Get the person to a browser chat with their own agent, then run one live eval.
 Use the CLI throughout; do not set up MCP or restart the session.
 
+Onboarding is done only when the health check (step 4) got a real answer from
+the agent, and the first evals are imported and one has a verdict (step 6).
+Until then, `enderis onboard`, `chat` and `run` start with a line that says
+onboarding is not finished, what is missing and `Next: <command>`. When you
+see that line, continue from its `Next`, even in a new session.
+
 ## Rules throughout
 
 - Take the defaults below without asking. Tell the person which you took.
@@ -213,12 +219,17 @@ database service, its migration command. When that is Postgres, write
 `.enderis/datastores/<name>/datastore.md` (full syntax: [the app's own database](https://enderis.ai/docs/agents/onboarding#the-apps-own-database)):
 
 - `name` (lower-case letters, digits and `_`, starting with a letter; the
-  folder's name) unique in the workspace, `engine: postgres`, and the `image` the app
+  folder's name) unique in the workspace and not the name of a simulated
+  service (`crm`, `slack`), `engine: postgres`, and the `image` the app
   uses (its own image when it needs extensions).
 - `env`: each variable the app reads for its address, as a template such as
-  `DATABASE_URL: "{url}"`. For a compose app, `service:` names the database service.
+  `DATABASE_URL: "{url}"`. The schema command and every run give the app
+  these variables. For a compose app, `service:` names the database service;
+  the database keeps its service name, and the front door's service gets the
+  variables filled with that service's address.
 - `schema.command`: the app's own migration command, run from the package
-  folder; `schema.inputs`: the migration files.
+  folder; `schema.inputs`: the migration files. It gets the app's model keys,
+  so never put a key or a placeholder for one in `datastore.md` or a compose file.
 
 Then run `enderis datastore build <name>` and
 `enderis import .enderis/datastores/<name>`, and onboard again. When the app
@@ -308,6 +319,12 @@ with the agent.
 
 Read every check's `code`, `detail`, `next` and any `correction`. Fix failed
 checks and repeat until `ok: true`. `ok: null` means unknown; follow its `next`.
+Never explain a failed check away: a check that did not get a real answer is
+not passed. When the agent cannot answer the check's plain greeting (a bot that
+takes commands, such as `/review owner/repo#12`), set `sample_message` in
+`driver.md` (the `enderis-agent-driver` skill), onboard again and repeat.
+When only the person can fix a check (a missing model key), tell them what to
+do and stop; the CLI records where onboarding stopped.
 Every code: [diagnostic codes](https://enderis.ai/docs/cli/reference#diagnostic-codes).
 A `next` for the repository owner is theirs: tell the person, never do it yourself.
 Do not drop a boundary because this greeting did not use it. After changes to
@@ -325,6 +342,7 @@ enderis chat --playground <agent name>-first < /dev/null > .enderis/chat.log 2>&
 
 Wait for the `chat: ` link in the log. Open it once with the available browser and
 give it to the person. If opening fails, print it and continue. Keep the chat process running.
+The chat is not the end of onboarding: go on to step 6.
 
 ## 6. Evals, one live run, report
 
@@ -347,7 +365,8 @@ enderis run . --eval <main job eval>
 
 Fix import errors. Run only this one eval live; further runs wait for the person.
 Read the run with `enderis runs get <run id>`: verdict, each check and its
-reason, final state. If `enderis run` prints `waiting: … is in use by another command`,
+reason, final state. A run with a verdict (pass, partial or fail) ends
+onboarding; one with no verdict does not. If `enderis run` prints `waiting: … is in use by another command`,
 the open chat holds the app or folder: leave the run waiting in the background,
 or run it after the chat ends, and say which. If the eval is at fault, fix it,
 import it and run once more. Never weaken it to pass.
@@ -369,8 +388,9 @@ When an eval's playground sets `epoch:`, prove the run clock
    or the app's output.
 
 Never change the agent's code yourself. The one change Enderis may ask for is the
-clock override, and only about time: when injection is not possible (onboarding
-prints `Clock: real` with the override contract) or it failed the proof, and only
+clock override, and only about time: when injection is not possible and the app
+can take the override (onboarding prints `Clock: real` with the override
+contract) or injection failed the proof, and only
 when the agent has an eval that seeds a datastore or the person wants time-related
 grading. Show the person the contract the onboarding output prints and let them
 decide; it is never a blocker. Once their app has it, set `clock_source: override`
@@ -381,7 +401,12 @@ switched-off services, reasons and lost coverage; eval names; live run link and 
 the clock state and its reason (`run` by injection, `run` by override, `real`
 because the app cannot take it, or `real` because the proof failed, with the host).
 For failure, name whether the eval, agent, machine or Enderis is at fault, with run evidence.
-Name any remaining blocker and what is already complete.
+Name any remaining blocker and what is already complete. Never report
+onboarding as done while the CLI still says onboarding is not finished.
+
+To run the acceptance set in the person's CI (a pull request job and a main-branch
+job, with a GitHub Actions example), follow
+https://enderis.ai/docs/run-a-repository#run-it-in-ci. Set it up only when asked.
 
 Tell the person once that they can mark replies, checks and evals as good or
 wrong in the web app, then ask you to work on their feedback. When they ask,
@@ -396,7 +421,10 @@ the runner cannot launch, model calls capture misses, an operation a built-in
 service does not model, or a skill rule that reads two ways. A bug in the
 customer's agent is not a gap. Designed behavior is not a gap either, such as
 an unresolved client the customer declares or `needs_ingress` with no app
-server, which a driver handles.
+server, which a driver handles. But when you write a driver because inspection
+missed an app server the repository has, such as a FastAPI or Express route it
+did not take for the front door, that miss is a gap: report it once with kind
+`inspection` and the server's package as the key.
 
 Run `enderis report` once for each gap (MCP: `report_gap`), then go on past
 the gap if you can. When a `next_actions` entry prints an `enderis report`

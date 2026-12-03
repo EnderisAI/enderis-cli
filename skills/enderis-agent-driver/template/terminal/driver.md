@@ -5,6 +5,7 @@ command: [python3, driver.py]
 front_door: harness
 app: harness
 isolation: exclusive
+sample_message: "Hello! What can you help me with?"  # TODO: a message a real user sends that this agent can answer
 runtime: python
 ---
 Front door: the app's interactive CLI. TODO: name the command a user runs, for

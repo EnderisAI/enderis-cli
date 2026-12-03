@@ -34,6 +34,9 @@ def load_agent():
 def ask(agent, ctx, text):
     # TODO: call the agent for one message and return its reply text. Keep the
     # conversation in ctx.state; the same process serves every wake of the run.
+    # A message the agent cannot use (plain text to a bot that takes commands) is
+    # not a failure: return the reply the product gives, such as its usage text,
+    # or use a sensible default. AgentError ends a chat; keep it for a crash.
     raise AgentError("TODO: call the agent in ask()")
 
 

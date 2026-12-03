@@ -6,6 +6,7 @@ files: [driver.md, driver.py]
 front_door: harness
 app: launched
 isolation: exclusive
+sample_message: "Hello! What can you help me with?"  # TODO: a message a real user sends that this agent can answer
 runtime: python                    # TODO: node or python, the app's language
 launch:
   process: [python3, app.py]       # TODO: the command that starts the app, no shell

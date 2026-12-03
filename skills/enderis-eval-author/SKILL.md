@@ -298,6 +298,13 @@ going. A check that only makes sense if another passed takes
 make the run `partial`, which is not a pass. Rules:
 https://enderis.ai/docs/evals/assertions#mark-severity-and-dependencies.
 
+**Every eval is critical across its runs too.** One failed run fails its gate
+(`enderis test` and readiness). Mark an eval `critical: false` in `eval.md`, with
+`reps` and `pass_rate` (default 5 runs, 0.8), only when it is flaky for a reason
+the author accepts and its failures are noise, not an agent defect. A must-not
+eval stays critical. Rules:
+https://enderis.ai/docs/evals/assertions#gate-across-runs.
+
 **General checks live in the agent's standards file, not in each evaluator.**
 List the ones that apply under `standards:` in `eval.md`: all of them unless one
 cannot apply to the scenario.

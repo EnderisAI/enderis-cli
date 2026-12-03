@@ -5,6 +5,7 @@ command: [node, driver.mjs]
 front_door: harness
 app: harness
 isolation: exclusive
+sample_message: "Hello! What can you help me with?"  # TODO: a message a real user sends that this agent can answer
 runtime: node
 ---
 Why a harness: no front door can be launched or driven. TODO: name the front
