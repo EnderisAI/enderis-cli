@@ -301,29 +301,36 @@ No driver-written completion endpoint is needed. Handler and events revisions
 need a v3 runner; current CLI runners advertise v3. Update an older runner
 that reports `needs_driver_runner`.
 
-### A chat service front door
+### A chat or webhook service front door
 
-For a bot on a chat service (Slack, Microsoft Teams, Discord), the service
-sends the bot an event, the bot answers 200 at once, and it posts its answer
-later through the service's API.
+For a bot on a chat or collaboration service (Slack, Microsoft Teams, Discord,
+GitHub PR/issue threads), the service sends the bot an event, the bot answers
+200 at once, and it posts its answer later through the service's API.
 
 - The person's message is already in the service: Enderis posted it as that
-  person, because the eval (or the chat) starts on the service's channel.
+  person, because the eval (or the chat) starts on the service's channel (for
+  example `github:thread:<issue_id>` creates the comment row first, so
+  `delivery.data["id"]` and `delivery.entity` carry the real comment id — never
+  invent a fake comment id in the webhook payload).
 - For Slack Events API input, declare `events` below; Enderis builds, signs
-  and posts the event. Other chat platforms need a custom driver to map the
+  and posts the event. Other platforms need a custom driver to map the
   wake's delivery (`entity`, `thread`, `sender`, `data`) to their event.
 - Never post through the agent's route, and never read the service through it
   to look for the answer: each call shows on the run page as the agent's own
   action.
-- Return no `replies` (the bot's own post is the reply). When the driver
-  cannot see when the bot's work ends, return
+- Return no `replies` (the bot's own post is the reply; on GitHub, a PR/issue
+  comment, submitted review, or PR title/body edit counts as the answer). When
+  the driver cannot see when the bot's work ends, return
   `WakeResult(settle_timeout_s=60)` (at least 5, never with `replies`):
   Enderis waits until the agent's calls delivered a message with text to every
   sender of the wake (a streamed post counts once it is filled) and then
-  stopped for 3 seconds. The wait ends by `ctx.request_timeout` after
-  the wake was sent. When it runs out, the wake is accepted as it is and the
-  eval grades it: staying silent can be right. A driver that already waits for
-  registered background work through Enderis's completion hooks needs no settle.
+  stopped for 3 seconds. An unanswered wake ends early after 15 seconds with no
+  gateway, model or proxy activity (in-flight model calls count as activity, so
+  a slow model reply never looks idle). The wait also ends by
+  `ctx.request_timeout` after the wake was sent. When it runs out, the wake is
+  accepted as it is and the eval grades it: staying silent can be right. A
+  driver that already waits for registered background work through Enderis's
+  completion hooks needs no settle.
 
 ### A Slack Events API app
 

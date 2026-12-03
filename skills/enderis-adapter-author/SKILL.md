@@ -271,6 +271,12 @@ Then change the parts marked TODO:
   service"). The folder name is the same.
 - **Collections:** the records the tools read and change, in `state=`, with a
   row schema for each in `seed_authoring`. The playground seeds them.
+- **Channels (when the agent replies or receives events on this service):**
+  declare `channels=` in `@service(...)` with `collection`, `sender`, `body`,
+  `recipients` (field paths or `{via, key, members}`), `wake`, and optional
+  `reply` (`{op, args}`), `where`, `event`, `mentions`, and `mention_format`
+  (template with `{handle}`, default `<@{handle}>`; use `@{handle}` for
+  `@handle` services like GitHub).
 - **Operations:** one `@op` per thing the tools do (look up, list, create,
   change). Raise `ctx.domain("...")` for a refusal the real system would give
   (unknown id, not enough stock) and `ctx.bad_arguments("...")` for a bad

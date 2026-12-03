@@ -47,6 +47,11 @@ see that line, continue from its `Next`, even in a new session.
 - A person approves each sign-in in the browser. Never approve it for them.
 - When Enderis cannot do something this work needs, report the gap as
   "Report a gap to Enderis" below says, then go on past it if you can.
+- Before your final reply, finished or stuck, list each workaround you made and
+  each thing you could not check: a driver, a hand-built service, a config
+  override, an eval check you dropped, a run that could not start. Report each
+  one that exists because Enderis cannot do something, unless you already did.
+  A missing secret or a step the person must take is not a gap.
 - After a failure, run `enderis faq` and read the matching entry before retrying.
   Change what caused the failure; never repeat a failing command unchanged.
 - Never print secret values or write them into the repository. Never probe a
@@ -73,8 +78,8 @@ person's exact sign-in command, or use:
 enderis auth login --workspace <org>/<workspace>
 ```
 
-**Before your next command, write the `Sign in at <link> with the code <code>`
-line it printed to the person, as it is.** Do not keep it for a later reply:
+**Before your next command, write the `Sign in at <link> with the code <code>...`
+line it printed to the person, as it is** (including the clipboard note when present). Do not keep it for a later reply:
 they cannot see your shell, the page may not have opened, and the code expires
 in ten minutes. Run the login in the foreground; it opens the sign-in page in
 the person's browser, prints that line and exits at once. If the login names a workspace id, as the person's
@@ -315,7 +320,11 @@ trigger can use, also a channel of your own service. For example, a Slack DM use
 `--channel slack:dm:<agent person> --as <person>` and an IM with both Slack ids.
 A Slack Events API driver hears only mentions, DMs and assistant threads: use
 `--channel slack:mention:<agent person> --as <person>` with a person in a room
-with the agent.
+with the agent. A GitHub PR or issue bot uses
+`--channel github:thread:<issue_id> --as <person>` (or
+`--channel github:mention:<agent person> --as <person>` for `@handle` mentions),
+with a seeded PR/issue and participants who have `handles.github` in `people`
+and matching rows in `services.github.users`.
 
 Read every check's `code`, `detail`, `next` and any `correction`. Fix failed
 checks and repeat until `ok: true`. `ok: null` means unknown; follow its `next`.
@@ -420,11 +429,12 @@ inspection does not recognize, a library no route adapter patches, a front door
 the runner cannot launch, model calls capture misses, an operation a built-in
 service does not model, or a skill rule that reads two ways. A bug in the
 customer's agent is not a gap. Designed behavior is not a gap either, such as
-an unresolved client the customer declares or `needs_ingress` with no app
-server, which a driver handles. But when you write a driver because inspection
-missed an app server the repository has, such as a FastAPI or Express route it
-did not take for the front door, that miss is a gap: report it once with kind
-`inspection` and the server's package as the key.
+an unresolved client the customer declares, a REST client inspection does not
+list (inspection does not look for them; declare the boundary), or
+`needs_ingress` with no app server, which a driver handles. But when you write
+a driver because inspection missed an app server the repository has, such as
+a FastAPI or Express route it did not take for the front door, that miss is a
+gap: report it once with kind `inspection` and the server's package as the key.
 
 Run `enderis report` once for each gap (MCP: `report_gap`), then go on past
 the gap if you can. When a `next_actions` entry prints an `enderis report`
@@ -433,8 +443,8 @@ always gets one key:
 
 - `route` and `inspection`: the package name as published, such as
   `curl_cffi` or `@modelcontextprotocol/sdk`.
-- `adapter`: the built-in service and operation, such as
-  `gmail:users.drafts.send`.
+- `adapter`: the built-in service's name (not its interface's) and the
+  operation, such as `google_workspace:users.drafts.send`.
 - `launch` and `capture`: the diagnostic code.
 - `skill`: the skill name.
 

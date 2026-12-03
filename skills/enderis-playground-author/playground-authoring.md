@@ -166,8 +166,14 @@ services:
 - `actors` are the people a simulated person can play in an eval, with the
   channels they listen on by default. A channel is
   `<service>:<kind>:<key>`; the key is a person or the catalog's channel/record id: `google_workspace:mailbox:june` is June's mailbox,
-  and `chat:direct:assistant` is a direct chat with the agent whose key is
-  `assistant`.
+  `github:thread:3` is GitHub issue or pull request id `3` (comments, submitted
+  reviews, and PR title/body edits deliver to its participants; `github:mention:<agent>`
+  filters by `@handle`), and `chat:direct:assistant` is a direct chat with the
+  agent whose key is `assistant`.
+- For `github`, every repository's `owner` and every caller's `handles.github`
+  must exist in `services.github.users`; repositories default to `private: false`
+  (public), and seeded pull requests require `merge_base` (a branch name, not a
+  SHA) and `commit_shas` matching rows in `services.github.commits`.
 - `services` holds each service's starting records, in the shape the
   service schemas give. Leave it out when the agent uses no services.
 - The app's own database, declared in `.enderis/datastores/<name>/datastore.md`,
