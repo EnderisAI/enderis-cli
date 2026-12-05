@@ -158,8 +158,9 @@ services:
 
 - **A matching key replaces the whole record.** To change an existing record,
   restate every field of it, not just the changed ones; missing fields fail
-  import (for example "car.year is required"). Over MCP, read the current
-  record with `get_records` first and restate it with your change.
+  import (for example "car.year is required"). Read the current record first
+  (MCP `get_records`, or `enderis records --eval <eval> --service <service>
+  --collection <collection> --ids <key>`) and restate it with your change.
 - **Seed only what the scenario needs.** Shared people and background data live
   in the stored playground; the delta carries this scenario's decision and trap.
   The trigger is the first runtime post, not seed data.
@@ -419,10 +420,14 @@ Three paths store an eval:
   `manage_observation_sources`.
 
 To remove an eval stored by mistake, run `enderis evals delete <name> --agent
-<agent-name>`, or call the MCP tool `delete_eval` with `agent_id`. An eval that
-a run, a fork or contract evidence points at stays as history; it then leaves
-the agent's acceptance set instead, so it stops counting, and the output says
-which happened.
+<agent-name>`, or call the MCP tool `delete_eval` with `agent_id`. Each delete
+needs the person's OK in the browser: the CLI waits for it; the MCP tool returns
+`approve_url`, and you call it again with `approval_id` once they approve. The
+person may allow later eval deletes for a while; those succeed on the first call. An
+eval that a run, a fork or contract evidence points at stays as history; it then
+leaves the agent's acceptance set instead, so it stops counting, and the output
+says which happened. `--force` (MCP `force`) deletes it with its runs instead;
+use it only when the person asked to remove the history.
 
 To undo changes to an eval, run `enderis evals restore <name> <version> --agent
 <agent-name>`, or call the MCP tool `restore_eval_version`. It saves that older

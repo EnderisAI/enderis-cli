@@ -173,9 +173,9 @@ done.
 
    - the login `expired` or `was denied`: run the sign-in command again,
      give the new `Sign in at ...` line at once, and start `--wait` again;
-   - `Nothing was saved` (the browser approved another workspace): do the
-     same, and tell the user to choose the workspace the request names on
-     the page.
+   - `Nothing was saved` (the browser approved another org or workspace):
+     do the same, and tell the user to approve the org and workspace the
+     request names on the page.
 
 You do not need the Enderis MCP tools for this flow. If you already have
 them, you may use them later as extra help.

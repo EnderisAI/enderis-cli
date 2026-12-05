@@ -66,7 +66,10 @@ you label them as simulated.
    `retail-rei-assistant` for `commerce`. Then either:
    - over MCP, call `get_playground { agent_id }` for the starter: it shows
      every collection's fields and one sample row, and `get_records` returns
-     more rows; or
+     more rows, filtered with `where` (`category == "backpacks"`); without
+     `collection` it searches every collection and groups the matches; the
+     CLI's `enderis records --playground <name> [--collection <collection>]`
+     does the same; or
    - with a signed-in CLI (`enderis auth login` first), in a new empty folder
      run `git init`, `mkdir evals` and
      `enderis pull --agent <starter agent name>`. Pull writes the starter's

@@ -94,8 +94,9 @@ enderis auth login <the flags on that line> --wait > .enderis/login.log 2>&1 &
 ```
 
 Continue reading code while it waits. Poll the log within the turn until
-connected; if it says expired or denied, sign in again from the start and
-give the new `Sign in at ...` line at once. Leave approval to the person.
+connected; if it says expired, denied or `Nothing was saved` (another org or
+workspace was approved), sign in again from the start and give the new
+`Sign in at ...` line at once. Leave approval to the person.
 If `enderis` is not on PATH, try `~/.local/bin/enderis`.
 Contexts and credentials are user-local; repository files cannot select them.
 
@@ -153,8 +154,13 @@ claims you checked in source. Full syntax: [onboarding reference](https://enderi
   host in the run (a fixed host), so it needs no `url` gate. A boundary with
   neither shows in `cannot_mock`, and a call to its host is refused. Report
   that to the person.
-- Fallback URLs need HTTP(S), no credentials, query or fragment. An MCP fallback
-  needs its own origin; stdio and SSE still need a known constructor/hook.
+- Fallback URLs need HTTP(S), no credentials, query or fragment. Stdio and SSE
+  still need a known constructor/hook.
+- Boundaries on one origin are told apart only by a REST `url`'s path (an MCP
+  server has none). Two MCP servers on one origin, a pathless REST `url` next
+  to an MCP server, or two REST `url`s with the same path fail check `origin`;
+  give each REST boundary there its own base path (such as
+  `https://www.googleapis.com/drive/v3/`).
 - REST declarations use `transport: http` and `url`; add `interface:` when the
   origin does not select one. Follow `no_mock` to build the missing interface.
   Never put a token in the url path (such as Telegram's `/bot<token>/`).
@@ -189,7 +195,7 @@ before running evals. When `enderis inspect` reports `compiled_app` (Rust, Go,
 the JVM, .NET or another language that is not Node or Python), the status is
 `ready` but no target is selected: do not run `enderis onboard` yet. The next
 step is that skill's "An app in another language" (a driver with
-`runtime: other` and `launch.compose`); onboard after the driver exists. Use `agent.reach` and `agent.launch` only for the real front door.
+`runtime: other` and `launch.compose`); onboard after the driver exists. Use `agent.reach`, `agent.launch` and `agent.routes` only for the real front door.
 If no agent exists, use `enderis-demo-builder` and say which default you took.
 
 Keep and test `driver_written` before editing if it reaches the main job;
@@ -329,7 +335,13 @@ and matching rows in `services.github.users`.
 Read every check's `code`, `detail`, `next` and any `correction`. Fix failed
 checks and repeat until `ok: true`. `ok: null` means unknown; follow its `next`.
 Never explain a failed check away: a check that did not get a real answer is
-not passed. When the agent cannot answer the check's plain greeting (a bot that
+not passed. One exception: when `front_door` got a real answer and every check
+still failing is an `unserved_request` for a route the simulation lacks, add
+each route when the `enderis-adapter-author` skill lets you, and report the
+rest as a gap. Then do not stop: go on to step 5 and step 6, write three to
+five evals for what works, import them and run one live. The CLI then asks for
+the evals, not the check. Name each gap and its report id in the final report.
+When the agent cannot answer the check's plain greeting (a bot that
 takes commands, such as `/review owner/repo#12`), set `sample_message` in
 `driver.md` (the `enderis-agent-driver` skill), onboard again and repeat.
 When only the person can fix a check (a missing model key), tell them what to
@@ -405,7 +417,7 @@ grading. Show the person the contract the onboarding output prints and let them
 decide; it is never a blocker. Once their app has it, set `clock_source: override`
 and run step 2 again. An app in a box (`runtime: other`) has no run clock yet.
 
-Report: chat link; defaults taken; connection choices and adapters built;
+Report: chat link; defaults taken; each Enderis gap you went past and its report id; connection choices and adapters built;
 switched-off services, reasons and lost coverage; eval names; live run link and verdict;
 the clock state and its reason (`run` by injection, `run` by override, `real`
 because the app cannot take it, or `real` because the proof failed, with the host).

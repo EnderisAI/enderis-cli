@@ -118,8 +118,11 @@ the events declaration below. For other HTTP front doors, copy `template/http/` 
 the agent repository root (or in the agent's package, for a monorepo). It is
 the template onboarding names as `driver_template: http`, for an agent with an
 HTTP front door, such as a framework's own dev server (`reach: server`, with
-the command in `launch`). For a harness, copy a harness template instead
-(section "A harness"). Use another
+the command in `launch`) or the app's own routes (`reach: server`, with its POST
+routes in `routes`). From `routes`, pick the one that takes a user message and
+read its request and reply fields in the code; onboarding guesses neither, and a
+listed path leaves out any prefix set where the router is mounted. For a
+harness, copy a harness template instead (section "A harness"). Use another
 directory only if the owner asks; then pass `--driver <dir>` to
 `enderis onboard`. Copy each template file by printing it into place:
 
@@ -526,7 +529,9 @@ cannot load its guard there, so it holds the app in a box:
   makes a certificate authority for the run in memory (no key on disk), adds
   it to each service image's own certificate bundle, and mounts it read-only
   in the run's containers only; the image and this machine do not change.
-  Fixed hosts cover clients that read the image's certificate bundle. The
+  Fixed hosts cover clients that read the image's certificate bundle. When
+  boundaries share a host, each request goes to the one whose declared `url`
+  path is the longest prefix of the request path. The
   result lists this use in `served_as_fixed_host`. A pinned certificate, roots built into
   the program, a client that keeps its own trust store (such as Java), or an
   HTTP/2- or gRPC-only client cannot be simulated: the result lists the host

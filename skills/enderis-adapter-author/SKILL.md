@@ -60,7 +60,11 @@ named for the built-in, with no `behavior.py`:
   origin the client calls. Write one file per origin.
 - Take op names and their inputs from `enderis tools schemas <builtin> --json`.
   Each `canonical` must name one of those ops or one of your extension ops below.
-- Each file must import on its own: do not import a sibling file.
+- Each file must load on its own: do not import a sibling file. The one
+  exception is the built-in interface it `extends` (below).
+- When a built-in interface (for example `github-rest`) lacks a few routes, do
+  not copy it. Write an interface with `extends=` that declares only the
+  missing routes; every other route still comes from the built-in one.
 
 ```python
 # gmail_rest.py
@@ -124,6 +128,37 @@ class CalendarRest:
             return http_response(400, {"error": {"code": 400, "message": got.error.message}})
         return got.result
 ```
+
+### Extend a built-in interface
+
+To add routes to a built-in interface, name it in `extends=` and declare only
+your routes. Do not give `protocol`, `upstream`, `http_auth`, `http_headers`,
+`error_envelope`, `server_info`, `mcp_protocol`, `input_validator` or
+`http_path_suffix`: they come from the built-in interface. A tool name or route
+that the built-in interface already has is refused. You cannot extend an
+interface that itself extends another. Your methods can call the built-in
+interface's helper methods on `self`, but a method or class attribute with a
+name the built-in interface already uses is refused: rename yours.
+
+```python
+# .enderis/services/github/interfaces/rest_labels.py
+from enderis.interface import interface, tool
+
+@interface(service="github", name="github-rest_labels", extends="github-rest")
+class RestLabels:
+    @tool(name="list_labels", canonical="github.x_list_labels", classification="read",
+          route=("GET", "/repos/{owner}/{repo}/labels"),
+          schema={"parameters": {"type": "object", "properties": {
+              "owner": {"type": "string"}, "repo": {"type": "string"}}}})
+    def list_labels(self, call):
+        return call.invoke("github.x_list_labels", call.args).result
+```
+
+Here `x_list_labels` is an extension operation in `operations.py` (next
+paragraph); use a built-in op when one fits. Connect the boundary to
+`github-rest_labels`, not `github-rest`. Its adapter
+revision keeps the built-in interface's source as it was at import; import
+again to pick up a newer built-in interface.
 
 If the built-in holds the right records but lacks an operation, add optional
 `.enderis/services/<builtin>/operations.py` from `template/operations.py`

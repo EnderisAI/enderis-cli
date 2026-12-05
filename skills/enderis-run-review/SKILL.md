@@ -53,8 +53,10 @@ enderis runs get <run_id> --evidence             # the evidence as readable text
 
 `enderis runs get` gives the verdict, how the run ended, each assertion's
 result with its reason (a judge's reason, expected against actual, an error),
-the evaluator's error, the tools the agent called in order, what changed in
-the playground and the run page link. `--full` gives the whole trajectory: the agent's messages,
+the evaluator's error, the tools the agent called in order, the playground rows
+each call read (`step 2 lookup_order read 1 from bank.orders`), what changed in
+the playground and the run page link. Use the reads to see which data an answer
+came from, for example a forecast instead of booked contracts. `--full` gives the whole trajectory: the agent's messages,
 its tool calls with their arguments and results, and each assertion's result.
 `--evidence` gives one text with what the eval tests, the agent's
 instructions, each assertion's result, the playground diff, the starting
