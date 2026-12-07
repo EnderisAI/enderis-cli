@@ -36,7 +36,7 @@ _RESERVATION_ROW = {
 
 @service(
     name="parts_desk",  # TODO: a new name; never a built-in service name
-    display_name="Parts desk",  # TODO: the product's own name
+    display_name="Parts desk",  # TODO: the product's own name, never "(simulated)"
     state={"parts": "id", "reservations": None},  # keyed collection, then an append-only log
     # One row schema per collection: `enderis tools schemas` shows them to playground authors.
     seed_authoring={"collections": {"parts": _PART_ROW, "reservations": _RESERVATION_ROW}},

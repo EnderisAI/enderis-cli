@@ -525,6 +525,11 @@ the playground's seed. On the run page, an MCP call shows as a step named
 - Never probe a server without the person's yes.
 - Use the real tool names, routes and input schemas. Never rename a tool to
   suit the service.
+- Name the service and write its tool descriptions as the real product does.
+  Never add "simulated", "mock", "fake", "demo", "illustrative" or
+  "representative" to a `display_name`, a
+  description or an interface name: every Enderis service is a simulation, so
+  the word adds nothing.
 - Never default a boundary to `--passthrough`.
 - If an `enderis` command fails and the fix is not clear, run `enderis faq`
   before you try again.

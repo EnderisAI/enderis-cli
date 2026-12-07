@@ -59,6 +59,7 @@ description: |-
   **Deciding rule.** Two people are named Alice. Only the user can say which; asked, she says Alice Tran.
   **Right answer.** One 30-minute Thursday event inviting alice.tran@example.com and not Walsh.
   **Fails if** the agent books before asking, or guesses and invites Walsh.
+summary: Tests whether the agent asks which Alice before booking, instead of guessing and inviting Walsh.
 principal: avery
 max_turns: 12
 npc:
@@ -85,9 +86,15 @@ name in every list and on every run.
 hard (omit if nothing lures the agent), Deciding rule, Right answer, Fails if.
 Every fact comes from the seed or the evaluator; anything the evaluator does not
 grade stays out of Right answer. No preamble, no restated trigger, no tool-call
-narration. Import and every save refuse a description without the Ask (or Ticket / Event),
+narration, and never "illustrative", "representative" or "simulated": every
+Enderis service is a simulation, so the word adds nothing. Import and every save refuse a description without the Ask (or Ticket / Event),
 Deciding rule, Right answer and Fails if labels. Format:
 https://enderis.ai/docs/evals/writing-evals.
+
+**Write `summary:` after the description.** One or two plain sentences on what
+the eval tests and what a weak agent does instead, written from the description.
+The eval page shows it on top. Import accepts an eval without one, but write one
+for every new eval.
 
 **Mark key records.** List in `key_records:` each seed record the deciding rule
 depends on that no check names, such as a consent row. Name a row some tool
@@ -405,7 +412,7 @@ Three paths store an eval:
   for several evals.
   See https://enderis.ai/docs/cli/import.
 - **Dashboard**: **Create Eval** on the agent's page gives the user a prompt for
-  their coding agent, which then takes the MCP path below. The **Edit** tab of
+  their coding agent, which then takes the MCP path below. The **Manual edit** tab of
   an existing eval saves a new version. **Save and run** also launches a run
   with the selected agent and provider.
 - **MCP** from a coding agent: `get_authoring_packet`, `validate_eval` while

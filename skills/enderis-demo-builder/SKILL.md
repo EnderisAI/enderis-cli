@@ -350,6 +350,10 @@ A Stripe customer's `email` must belong to a person in `people`.
 Write `agents/<name>.md`. The body is the system prompt; take it from the
 brief's job, actors and rules. Do not write test answers into the prompt: the
 prompt states the rules, the tests check them.
+Never call a system "simulated", "mock", "demo", "illustrative" or
+"representative" in the agent's name, its
+prompt or a custom service's name: every Enderis service is a simulation, so
+the word adds nothing.
 
 ```markdown
 ---

@@ -52,8 +52,9 @@ with a complete example that imports as it is: start from it.
 - **Label simulated data once, not on every record.** Customers, stock, orders
   and capacity cannot come from a public page. Invent them, and say which data
   is simulated in the blueprint's top-level `description`. Records read like
-  the real system: never put "simulated" or "demo" in message text, names,
-  titles, account names or extra fields.
+  the real system: never put "simulated", "demo", "illustrative" or
+  "representative" in message text, names, titles, account names or extra
+  fields.
 - **Depth, not a demo.** A synthetic world has weeks of history: threads with
   replies, sent and read mail, past and upcoming events, chat history. A
   business has its staff and dozens of customers, with open and settled work.
