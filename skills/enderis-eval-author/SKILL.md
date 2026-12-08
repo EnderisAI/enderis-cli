@@ -422,9 +422,13 @@ Three paths store an eval:
   holds state, identifier-shaped names and counts, and what production does is
   not the right answer: ask the user for the outcome before you write
   assertions, and grade that outcome, not that the agent called the tool.
-  `create_eval` does not close the gap. Tell the user to tick Acceptance on the
-  agent's Evals tab, run the eval, then press Refresh snapshot, which needs
-  `manage_observation_sources`.
+  `list_findings` (or `enderis findings list`) lists the agent's findings with
+  their ids. `create_eval` does not close the gap: call `add_acceptance_eval`,
+  run the eval, then `refresh_coverage` (or `enderis findings refresh`), which
+  needs `manage_observation_sources`. A language or ask finding closes on the eval's
+  text, with no run: write the opening message in that language, at least one
+  full sentence, or a scene whose user plainly asks for that ask. An ask closes
+  only if the opening message is labelled with the same family.
 
 To remove an eval stored by mistake, run `enderis evals delete <name> --agent
 <agent-name>`, or call the MCP tool `delete_eval` with `agent_id`. Each delete
