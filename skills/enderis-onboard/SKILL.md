@@ -114,7 +114,7 @@ Shell values win over the existing package `.env`; onboarding uploads names only
 ## 2. Declare what the code actually does
 
 Write YAML frontmatter in `.enderis/boundaries.md` in the package. Keep only
-claims you checked in source. Full syntax: [onboarding reference](https://enderis.ai/docs/agents/onboarding).
+claims you checked in source. Full syntax: [boundaries reference](https://enderis.ai/docs/agents/boundaries).
 
 - Choose an inspected package with `target: <id>`; `--target` overrides it.
   It cannot select an undiscovered package: use a driver in that package.
@@ -174,7 +174,7 @@ claims you checked in source. Full syntax: [onboarding reference](https://enderi
   (a confirmed registry gap, or an information source with no live read).
 - Each `off:` entry names the boundary id, `hosts`, `gates` and `why`; remove its
   `declare:` block. Report the service and what the evals can no longer test.
-- Declare synthetic shapes under `credential_files`; see [credential files](https://enderis.ai/docs/agents/onboarding#credential-files).
+- Declare synthetic shapes under `credential_files`; see [credential files](https://enderis.ai/docs/agents/boundaries#credential-files).
   Never create a real key fixture or change the customer's credential file.
 - Normal HTTP-agent settings go in `.enderis/launch.md` as `settings: [<ENV_NAME>]`;
   driver settings go in `driver.md`. Export values or use the existing `.env`.
@@ -227,7 +227,7 @@ Run `enderis onboard . --json` again until `declaration_errors` is empty.
 
 Find where the app keeps its records: its database URL variable, its compose
 database service, its migration command. When that is Postgres, write
-`.enderis/datastores/<name>/datastore.md` (full syntax: [the app's own database](https://enderis.ai/docs/agents/onboarding#the-apps-own-database)):
+`.enderis/datastores/<name>/datastore.md` (full syntax: [the app's own database](https://enderis.ai/docs/agents/launch-settings#the-apps-own-database)):
 
 - `name` (lower-case letters, digits and `_`, starting with a letter; the
   folder's name) unique in the workspace and not the name of a simulated
@@ -395,7 +395,7 @@ import it and run once more. Never weaken it to pass.
 ### The run clock proof
 
 When an eval's playground sets `epoch:`, prove the run clock
-([the run clock](https://enderis.ai/docs/agents/onboarding#run-the-app-on-the-playgrounds-date)):
+([the run clock](https://enderis.ai/docs/agents/launch-settings#run-the-app-on-the-playgrounds-date)):
 
 1. Add `clock_source: run` to `.enderis/launch.md` (an HTTP agent) or `driver.md`,
    and run `enderis onboard . --json` again. `clock_source_unsupported` means

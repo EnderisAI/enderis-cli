@@ -89,7 +89,7 @@ grade stays out of Right answer. No preamble, no restated trigger, no tool-call
 narration, and never "illustrative", "representative" or "simulated": every
 Enderis service is a simulation, so the word adds nothing. Import and every save refuse a description without the Ask (or Ticket / Event),
 Deciding rule, Right answer and Fails if labels. Format:
-https://enderis.ai/docs/evals/writing-evals.
+https://enderis.ai/docs/evals/scenario-reference#description-and-summary.
 
 **Write `summary:` after the description.** One or two plain sentences on what
 the eval tests and what a weak agent does instead, written from the description.
@@ -99,7 +99,7 @@ for every new eval.
 **Mark key records.** List in `key_records:` each seed record the deciding rule
 depends on that no check names, such as a consent row. Name a row some tool
 returns whole. Display-only; an `id` not in the seed is dropped. See
-https://enderis.ai/docs/evals/writing-evals.
+https://enderis.ai/docs/evals/scenario-reference#key-records.
 
 **Keep the eval's text in step with its data.** When a re-import changes a fact
 in the starting data, the response lists any trigger, description or persona
@@ -381,7 +381,7 @@ between the agent's voice and the simulated caller's voice. The trigger channel
 is `voice:call:<agent principal>`, the eval's `listens` is `voice:call:<caller>`,
 the caller's own `listens` is `voice:call:<agent principal>`, and the playground
 seeds the `voice` service. Read the rules before writing one:
-https://enderis.ai/docs/evals/writing-evals#voice-evals (MCP: the resource
+https://enderis.ai/docs/evals/voice (MCP: the resource
 `enderis://docs/authoring-brief`).
 
 - **Grade what the caller heard**, from `run.call` and `run.timeline`, not
@@ -463,7 +463,7 @@ assertion, with the judge's reason or expected against actual where recorded.
 An eval whose verdict is `error` prints the evaluator's error; `runs get` shows
 all of it. Then read the
 conversation. A failure means the agent and the test disagree, and the test can
-be wrong. Unrunnable means a setup problem. See https://enderis.ai/docs/quickstart.
+be wrong. Unrunnable means a setup problem. See https://enderis.ai/docs/reference/results.
 To review many earlier runs and decide what to change in the agent, use the
 `enderis-run-review` skill.
 
