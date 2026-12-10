@@ -74,8 +74,8 @@ Assume these systems. Nothing on the page says the business uses them:
 
 Before you build anything, tell the user, in these words or close to them:
 
-> You gave no source, so Enderis picked a random real business from the
-> Pacific Northwest: Bee's Plumbing & Heating in Seattle. The demo assumes it
+> You gave no source, so Enderis used a real business from the Pacific
+> Northwest: Bee's Plumbing & Heating in Seattle. The demo assumes it
 > uses WhatsApp, Google Calendar and Gmail, Stripe, HubSpot and a document
 > library. Those systems are assumptions, not facts from the business. To
 > build the demo for your own business, run this again with your own source:

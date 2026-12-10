@@ -1,6 +1,6 @@
 {
   "name": "enderis",
-  "version": "2026.1209.1541",
+  "version": "2026.1210.1726",
   "description": "Skills for the Enderis CLI: onboard an agent, write its driver, author evals and playgrounds.",
   "author": {
     "name": "Enderis"
