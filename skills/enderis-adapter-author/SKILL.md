@@ -518,6 +518,30 @@ the playground's seed. On the run page, an MCP call shows as a step named
 | The tool answers `unknown <thing>` | The playground has no matching row. Add it to the playground and import it again. |
 | `Internal error` with an exception | A bug in `behavior.py` or the interface. Fix it, test, import, try again. |
 
+## Move to a built-in
+
+A `built_in` offer in `enderis connections list` means Enderis now ships an
+adapter for an API that your own service simulates. Move only with the
+person's yes.
+
+1. Pull the agent's evals with `enderis pull`. Find each `playground.yaml`
+   and `evaluator.py` that names your service.
+2. Read the built-in's seed fields and tools with
+   `enderis tools schemas --json`.
+3. Rewrite each eval's rows in the built-in's service and seed shape, and
+   each evaluator read of your service. Keep each eval's situation and claims
+   the same.
+4. Switch: `enderis connections set <boundary> --adapter <built-in adapter>`.
+5. Import the changed evals with `enderis import`, then run `enderis test .`.
+   Compare each verdict with the eval's last run before the switch. A changed
+   verdict is a porting mistake (fix the eval) or a difference between the two
+   simulations (report it with the run link).
+6. To undo, set the connection back to your adapter. Old runs keep theirs.
+
+An interface that `extends=` a built-in is refused when the base gained a tool
+you also declare. If yours does the same thing, delete your declaration and
+its route, then import again.
+
 ## Rules
 
 - Never change the agent's code, config or scripts. Write only under

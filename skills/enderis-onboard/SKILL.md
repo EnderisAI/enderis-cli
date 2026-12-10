@@ -267,6 +267,10 @@ enderis connections list --json
 - A built-in adapter for the same product: assign it with
   `enderis connections set <boundary> --adapter <adapter name>`.
   Do not use `--suggested`; its name ranking is not evidence.
+- A row with an `offer` says what Enderis gained since that fits it, or that
+  nothing simulates it (`report_gap`). Follow `offer.next`. Ask the person
+  before a switch away from the real service, a live read, an own host or
+  their own simulation; the runs before the switch are the baseline.
 - No clear match for a service needing simulation: use `enderis-adapter-author`.
   Prefer an interface over a built-in service that models the API; otherwise build both.
   Every system of record gets a simulation, even with placeholder credentials.
@@ -274,6 +278,9 @@ enderis connections list --json
   available may use `enderis connections set <boundary> --passthrough --read-only`
   when supported. Tell the person it reaches the real service and needs a
   read-only key or role. Never seed that live-read product in the playground.
+  Ask whether stored runs should keep its personal data, then add
+  `--remove-personal-data` or `--keep-personal-data` (the default) to the same
+  command; the same applies to plain passthrough and an external host.
   Declare a REST live read without `interface:`; it needs no adapter.
 - With no key, or when in doubt (including a keyless source), build an adapter
   with `enderis-adapter-author`; never stop to ask for live access.
@@ -456,7 +463,9 @@ always gets one key:
 - `route` and `inspection`: the package name as published, such as
   `curl_cffi` or `@modelcontextprotocol/sdk`.
 - `adapter`: the built-in service's name (not its interface's) and the
-  operation, such as `google_workspace:users.drafts.send`.
+  operation, such as `google_workspace:users.drafts.send`. A service Enderis
+  does not have at all is `missing_service:` and its package, or its host when
+  it has no package; onboarding and `connections list` print that command.
 - `launch` and `capture`: the diagnostic code.
 - `skill`: the skill name.
 
@@ -468,3 +477,6 @@ The repro file is the smallest script that shows the gap. It holds no
 customer code, names, hostnames or secrets. Follow what the command prints:
 `enderis update` when the fix is out, the workaround when there is one.
 `enderis report list` shows the workspace's reports and each gap's state.
+A `gap_fixed` entry in onboarding's `next_actions` means a gap this workspace
+reported is fixed or has a workaround: undo the workaround it needed, such as
+a driver or a passthrough, and onboard again.
