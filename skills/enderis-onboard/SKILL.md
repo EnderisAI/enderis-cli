@@ -281,9 +281,9 @@ enderis connections list --json
   Ask whether stored runs should keep its personal data, then add
   `--remove-personal-data` or `--keep-personal-data` (the default) to the same
   command; the same applies to plain passthrough and an external host. When
-  the person names the reply fields that hold personal data, run
-  `enderis connections set <boundary> --personal 'GET /path/*:field,other'`
-  (one `--personal` per operation) after the routing is set.
+  the person names the reply fields that hold personal data, add
+  `--personal 'GET /path/*:field,other'` (one per operation) to the same
+  command, or run it alone later to keep the routing.
   Declare a REST live read without `interface:`; it needs no adapter.
 - With no key, or when in doubt (including a keyless source), build an adapter
   with `enderis-adapter-author`; never stop to ask for live access.
