@@ -295,7 +295,9 @@ onto the transcript. Keep times, recipients and counts in deterministic checks;
 use the judge only for meaning. Write the facts the right answer depends on
 into the rubric ("standard check-in is 4:00 PM"): the judge sees only what you
 pass, and calls a correct fact it cannot check unsupported. One evaluation gets at most 100 judge calls of
-at most 1 MiB of text each.
+at most 1 MiB of text each. A `judge_model` or persona `model` is `gpt-6-luna` or
+`gpt-6.1-sol`; Enderis stores another model as the closest of the two and the
+import lists the change.
 
 **Soft-collect by default.** A failed check records and the evaluator keeps
 going. A check that only makes sense if another passed takes

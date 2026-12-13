@@ -382,7 +382,9 @@ Put the last paragraph in every prompt as written. Leave out its WhatsApp
 sentences only when the agent does not listen on WhatsApp.
 
 `credentials_ref: OPENAI_API_KEY` uses the Enderis server's model key, so the
-user needs no key of their own. Every service has an interface named
+user needs no key of their own. A demo agent runs on `gpt-6-luna` or
+`gpt-6.1-sol` only: the import stores another model as the closest of the two
+and says so. Every service has an interface named
 `<service>-canonical`; use it. The agent reads the date and time with its
 built-in clock tool, which follows the playground's `epoch`.
 
