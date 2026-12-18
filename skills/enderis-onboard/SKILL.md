@@ -20,6 +20,9 @@ see that line, continue from its `Next`, even in a new session.
 
 ## Rules throughout
 
+- Enderis does not test coding agents: agents whose job is to write code,
+  open pull requests or manage a repository. If the repository's agent is one,
+  tell the person that Enderis does not support this kind of agent, and stop.
 - Take the defaults below without asking. Tell the person which you took.
 - When a skill named here is not loaded, run `enderis skills show <skill>` to
   print it. Do not read skill files from your home folder.
@@ -79,7 +82,8 @@ enderis auth login --workspace <org>/<workspace>
 ```
 
 **Before your next command, write the `Sign in at <link> with the code <code>...`
-line it printed to the person, as it is** (including the clipboard note when present). Do not keep it for a later reply:
+line it printed to the person, as it is** (including the clipboard note when present).
+Give the full link and the code together; the code alone is not enough. Do not keep it for a later reply:
 they cannot see your shell, the page may not have opened, and the code expires
 in ten minutes. Run the login in the foreground; it opens the sign-in page in
 the person's browser, prints that line and exits at once. If the login names a workspace id, as the person's

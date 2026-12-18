@@ -190,6 +190,14 @@ services:
   playground that seeds the app's own database must set it. A repository agent
   on `clock_source: run` starts its own clock, and its seeded databases' clocks,
   at the epoch, in a run that seeds every app database it declares.
+- To seed a service from a SQLite file, write `sqlite: <file>` under the
+  service, the path relative to `blueprint.yaml` and inside the repository.
+  The file holds one table per collection of the service, named after the
+  collection, with rows `(key TEXT, record TEXT)` where `record` is the record
+  as JSON. The limit is 32 MiB per file and 1 GiB per workspace. `enderis
+  import` uploads it once. An eval on the playground then needs only
+  `blueprint: <name>`. An eval cannot add rows to that service; an eval's own
+  `sqlite:` file replaces the playground's file.
 - `description` is a note for the people who build and review the
   playground. Say there which data is simulated. Agents and evals do not see it.
 - Gmail creates only its basic system labels (`INBOX`, `SENT`, `DRAFT`,

@@ -138,7 +138,8 @@ only when the agent cannot learn it any other way: if the playground holds the
 answer, asking was optional and the check fails a correct run.
 
 **`persona:` is who the simulated person is**: a registry persona (`terse`,
-`terse@2`) or an inline `{name, prompt}`. Without one, `enderis import` gives a
+`terse@2`), an inline `{name, prompt}`, or with `enderis import` a persona
+file in the eval's folder (`persona: persona.md`). Without one, `enderis import` gives a
 cast persona its `actors:` entry's persona and refuses one that has neither;
 MCP `create_eval` always uses the neutral `cooperative`.
 A cast entry without `listens:` inherits its roster entry's; `listens: []`
