@@ -407,7 +407,7 @@ The first line of `chat.log` is `chat: <link>`. Wait up to 30 seconds for
 it, then try once to open it: `open <link>` on a Mac, `xdg-open <link>` on
 Linux. If that fails or is refused, print the link once for the user and go
 on. Do not try other browsers. The chat
-waits for messages the user types in the browser, and ends after 30 minutes
+waits for messages the user types in the browser, and ends after 3 hours
 with no message.
 
 Tell the user: the chat with the demo agent is open; type what a customer

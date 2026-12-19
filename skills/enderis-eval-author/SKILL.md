@@ -167,8 +167,10 @@ services:
 - **A matching key replaces the whole record.** To change an existing record,
   restate every field of it, not just the changed ones; missing fields fail
   import (for example "car.year is required"). Read the current record first
-  (MCP `get_records`, or `enderis records --eval <eval> --service <service>
-  --collection <collection> --ids <key>`) and restate it with your change.
+  (MCP `get_records`, or `enderis records --playground <name> --service <service>
+  --collection <collection> --ids <key>`; for an existing eval,
+  `--eval <eval> --agent <agent>` in place of `--playground <name>`) and restate
+  it with your change.
 - **Seed only what the scenario needs.** Shared people and background data live
   in the stored playground; the delta carries this scenario's decision and trap.
   The trigger is the first runtime post, not seed data.
@@ -414,7 +416,7 @@ Three paths store an eval:
   and only in the same `evals` folder, such as one `../_shared/evaluator.py`
   for several evals.
   See https://enderis.ai/docs/cli/import.
-- **Dashboard**: **Create Eval** on the agent's page gives the user a prompt for
+- **Dashboard**: **Create new**, then **Eval**, on the agent's page gives the user a prompt for
   their coding agent, which then takes the MCP path below. The **Manual edit** tab of
   an existing eval saves a new version. **Save and run** also launches a run
   with the selected agent and provider.

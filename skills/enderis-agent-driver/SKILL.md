@@ -457,11 +457,11 @@ ready: /healthz
 - Enderis refuses, and names, what would share or reach state outside the
   run: `container_name`; a volume or network with a fixed `name` or
   `external: true`; a bind mount, build context, extra build context,
-  Dockerfile, `env_file` or secret file outside the repository; a remote build
-  context; a volume driver with a host path or other than `local`; a mount
+  Dockerfile, `env_file` or secret file outside the repository; an `env_file` path with
+  `..` after a variable; a remote build context; a volume driver with a host path or other than `local`; a mount
   type other than `bind`, `volume`, `tmpfs` or `image`; `network_mode: host`
-  or `container:…`; `volumes_from: container:…`; `pid`, `ipc`, `uts`,
-  `cgroup` or `userns_mode: host`; `privileged`, also on a `post_start` or
+  or `container:…`; `volumes_from: container:…`; `pid`, `ipc` or `uts` set to
+  `host` or `container:…`; `cgroup` or `userns_mode: host`; `provider`; `privileged`, also on a `post_start` or
   `pre_stop` hook; `devices`; `cap_add`; `use_api_socket`; `build.ssh`;
   `build.network: host`; `build.privileged`; `build.entitlements`. Do not edit the customer's compose files. Write a compose file for
   runs in `.enderis/` without these and list it in `files`. Paths in a compose
@@ -502,9 +502,8 @@ cannot load its guard there, so it holds the app in a box:
 - Every service joins a network with no route out and publishes nothing, and
   every container loses `NET_RAW` and `MKNOD`. Any service of any profile
   with a `network_mode` other than `none` or `service:<name>`, `NET_RAW` or
-  `NET_ADMIN` added, a `net.*` sysctl, `pid`, `ipc` or `uts` set to
-  `container:…`, a `security_opt` other than `no-new-privileges`,
-  `provider`, `runtime` or `cgroup_parent` is refused. So is a service or
+  `NET_ADMIN` added, a `net.*` sysctl, a `security_opt` other than
+  `no-new-privileges`, `runtime` or `cgroup_parent` is refused. So is a service or
   network named `enderis_gate`, `enderis_probe`, `enderis_box` or
   `enderis_out`, and a project that reads an `ENDERIS_` variable (compose
   files, `.env`, `env_file`) other than `ENDERIS_API_URL`, `ENDERIS_API_KEY`
