@@ -132,7 +132,9 @@ https://enderis.ai/docs/evals/assertions#make-the-case-test-the-agent.
 the scenario is about with `assert_elicited: true`, then grade it with
 `run.asked_before` inside an `@assertion` (it records nothing on its own). It
 passes when the disclosing turn came before every call to the tool, or the tool
-was never called; pass alternate spellings as extra arguments. Write facts as
+was never called; pass alternate spellings as extra arguments. A persona knows its
+own name; give it any other detail the agent may check, such as a date of birth,
+as a fact unless the opener says it. Write facts as
 "my order" or "you are", never "the customer is". Gate a tool on a hidden fact
 only when the agent cannot learn it any other way: if the playground holds the
 answer, asking was optional and the check fails a correct run.
