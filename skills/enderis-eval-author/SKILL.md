@@ -183,8 +183,11 @@ services:
   playground sets `epoch:` and seeds every app database it declares. Any other
   repository agent reads its own machine's
   clock, so if the trigger says "tomorrow", state the absolute date. Otherwise
-  the run grades the agent's own calendar. Never assert an exact time: the app's
-  clock and the services' tick clock may differ by minutes.
+  the run grades the agent's own calendar. The playground clock moves one
+  second per gateway call. Never assert an exact time: it depends on how many
+  calls the agent made, and an app's own clock runs at real speed. Never count
+  calls to make time pass. To pass a deadline, an hour or a day, advance the
+  clock in an intervention (`db.clock.advance(...)`).
 - **Money units depend on the service.** Write amounts in the unit the
   service's seed schema names, and assert in the unit its snapshot shows
   (for example `balance_cents`).
@@ -380,6 +383,23 @@ A fixture replays the intended agent so the eval tests itself, free and keyless.
   `{id}~{mailbox}`, so a scripted read or reply names the agent's copy
   (`msg-0-1~avery@enderis.ai`). In an evaluator, filter by `mailbox` before you
   count mail or read its labels: `.added("messages", key="id").where(mailbox=...)`.
+
+## interventions.py
+
+To change the world between agent turns (a consent withdrawn, a day passing),
+add `interventions.py` with `@intervention` functions. Each edits a private
+`db` copy (`db.service(name).update(...)`, `db.clock.advance(days=1)`); the
+edits commit together after a full agent turn, and the function never runs again.
+Nothing is repaired: change each related record yourself. Only services with
+`@invariant(shape=True)` accept edits (Epic and retail in V1); an inserted row
+is a complete stored row, copied from `current` and changed. Never count tool
+calls to simulate time; advance the clock. An app on `clock_source: run` runs
+its clock at real speed and cannot follow a clock change, so a callback that
+moves the clock fails for it. When the eval only means something
+if the change happened, add `@assertion(prereq=True)` returning
+`run.intervention("name").completed`. Script `judge.matches` answers in
+`scripted.json` as `intervention_judges`. Rules:
+https://enderis.ai/docs/evals/scenario-reference#interventions.
 
 ## Voice agents
 

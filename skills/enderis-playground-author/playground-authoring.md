@@ -186,10 +186,13 @@ services:
   rows; the database checks them when the run loads them. Run
   `enderis datastore check <playground>` to see each row it refuses and each
   generated value it computes, without a run.
-- `epoch` sets the playground clock. Date every record relative to it. A
+- `epoch` sets the playground clock. It moves one second per gateway call,
+  and an eval's intervention can advance it. Never count calls to make time
+  pass, and never assert an exact time. Date every record relative to it. A
   playground that seeds the app's own database must set it. A repository agent
   on `clock_source: run` starts its own clock, and its seeded databases' clocks,
-  at the epoch, in a run that seeds every app database it declares.
+  at the epoch, in a run that seeds every app database it declares. That clock
+  runs at real speed and cannot follow an intervention's clock change.
 - To seed a service from a SQLite file, write `sqlite: <file>` under the
   service, the path relative to `blueprint.yaml` and inside the repository.
   The file holds one table per collection of the service, named after the
