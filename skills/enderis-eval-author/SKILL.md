@@ -98,7 +98,8 @@ for every new eval.
 
 **Mark key records.** List in `key_records:` each seed record the deciding rule
 depends on that no check names, such as a consent row. Name a row some tool
-returns whole. Display-only; an `id` not in the seed is dropped. See
+returns whole. Display-only; an `id` not in the seed is dropped. A record in
+the app's own database is kept but never marked read. See
 https://enderis.ai/docs/evals/scenario-reference#key-records.
 
 **Keep the eval's text in step with its data.** When a re-import changes a fact
@@ -291,7 +292,10 @@ https://enderis.ai/docs/evals/assertions#the-apps-own-database.
 
 **Escalations are outcomes.** For an agent run through a driver, `run.outcomes`
 lists each `{kind: "escalated", channel, reason, wake}` the agent reported. Grade
-a hand-off to a human there.
+a hand-off to a human there. `run.transcript` also shows each escalation with its
+reason (up to 20,000 characters, and 40,000 for all of one answer's reasons;
+a longer one is cut with a marker), so a judge
+reads a drafted reply there.
 
 **Hand the judge the right text.** `run.transcript` for anything about the
 conversation (asked first, waited, refused). `run.final_answer` only for the last
@@ -390,7 +394,10 @@ To change the world between agent turns (a consent withdrawn, a day passing),
 add `interventions.py` with `@intervention` functions. Each edits a private
 `db` copy (`db.service(name).update(...)`, `db.clock.advance(days=1)`); the
 edits commit together after a full agent turn, and the function never runs again.
-Nothing is repaired: change each related record yourself. Only services with
+Each is a plain `def name(run, db)`, not `async` or a generator; import refuses
+a file that declares none, so delete the file to remove them all.
+Nothing is repaired: change each related record yourself (an Epic appointment
+and its slot move together). Only services with
 `@invariant(shape=True)` accept edits (Epic and retail in V1); an inserted row
 is a complete stored row, copied from `current` and changed. Never count tool
 calls to simulate time; advance the clock. An app on `clock_source: run` runs
@@ -475,7 +482,11 @@ Add `--preview` (MCP: `preview: true`) to see the changes first without saving.
 Before you save a changed evaluator, check it against a finished run: run
 `enderis evals dry-run <run_id> evals/<name>/evaluator.py`, or call the MCP tool
 `dry_run_evaluator`. It reports what the evaluator would grade on that run's
-stored evidence and stores nothing.
+stored evidence and stores nothing. When you change `interventions.py` too, add
+`--interventions evals/<name>/interventions.py` (MCP: `interventions_py`). No
+intervention runs: a new one reads as not completed, so its prerequisite fails.
+Code that runs only when it completed (behind `if`, `require` or `depends_on`)
+is not tested: check the intervention names there by eye.
 
 ```sh
 enderis run . --list                          # from the onboarded agent's repo

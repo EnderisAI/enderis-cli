@@ -35,7 +35,9 @@ see that line, continue from its `Next`, even in a new session.
   its key under another name, such as `LLM_API_KEY`, declare it under
   `model_keys:` and have the person approve it with `enderis model-keys`.
 - When a run reports the agent changed since its baseline, undo your own edit.
-  Never delete the baseline file; only the person may.
+  Never delete the baseline file and never run `enderis onboard
+  --accept-changes`: only the person may keep a change, by running that command
+  at a terminal. Ask them to.
 - Find the agent's main job and how production reaches it. Use that front
   door over a test route, demo or sub-agent. Use a harness when no front door
   can be launched or driven, as `enderis-agent-driver` describes.
@@ -47,6 +49,15 @@ see that line, continue from its `Next`, even in a new session.
   each run starts from seeded rows. Otherwise use its local database or its own
   local fallback store as it normally runs locally. That is not demo mode; the
   rule above forbids replacing its model, tools or outside services with fakes.
+- When the agent's own definition (its prompt, tool list, model choice) is
+  rows in the app's database, a driver may load them through the app's own
+  routes or seed command from a pinned file, never from sample data or by
+  writing storage. World state (users, tickets, documents) comes from the
+  playground or the datastore seed. When the repository has no default, ask
+  the person; never write the prompt or pick the model yourself. Say where the
+  definition came from and that it may differ from production.
+  `enderis-agent-driver` has the details, and how a driver gives such an app
+  its model key.
 - A person approves each sign-in in the browser. Never approve it for them.
 - When Enderis cannot do something this work needs, report the gap as
   "Report a gap to Enderis" below says, then go on past it if you can.
@@ -73,6 +84,10 @@ enderis auth status
 Read the prompt and production entry point; compare them with inspection's
 targets, `agent`, boundaries and unresolved clients. Choose the package with
 the main agent's prompt. A framework name alone does not prove support.
+Each `home_config` evidence item is a path the app uses in the person's home
+folder, often its config (such as `~/.name/config.json`). A run starts with an
+empty home folder, so the run does not get it: tell the person which of these
+the runs do not get.
 
 Keep the context if connected to the requested workspace. Otherwise run the
 person's exact sign-in command, or use:
@@ -83,7 +98,8 @@ enderis auth login --workspace <org>/<workspace>
 
 **Before your next command, write the `Sign in at <link> with the code <code>...`
 line it printed to the person, as it is** (including the clipboard note when present).
-Give the full link and the code together; the code alone is not enough. Do not keep it for a later reply:
+Give the full link and the code together; the code alone is not enough.
+Never give the code without the link. Do not keep it for a later reply:
 they cannot see your shell, the page may not have opened, and the code expires
 in ten minutes. Run the login in the foreground; it opens the sign-in page in
 the person's browser, prints that line and exits at once. If the login names a workspace id, as the person's
@@ -200,7 +216,7 @@ the JVM, .NET or another language that is not Node or Python), the status is
 `ready` but no target is selected: do not run `enderis onboard` yet. The next
 step is that skill's "An app in another language" (a driver with
 `runtime: other` and `launch.compose`); onboard after the driver exists. Use `agent.reach`, `agent.launch` and `agent.routes` only for the real front door.
-If no agent exists, use `enderis-demo-builder` and say which default you took.
+If no agent exists, use `enderis-starter-agent` and say which default you took.
 
 Keep and test `driver_written` before editing if it reaches the main job;
 replace it if it reaches a test route or sub-agent instead of the production front door.
@@ -238,10 +254,11 @@ database service, its migration command. When that is Postgres, write
   service (`crm`, `slack`), `engine: postgres`, and the `image` the app
   uses (its own image when it needs extensions).
 - `env`: each variable the app reads for its address, as a template such as
-  `DATABASE_URL: "{url}"`. The schema command and every run give the app
-  these variables. For a compose app, `service:` names the database service;
-  the database keeps its service name, and the front door's service gets the
-  variables filled with that service's address.
+  `DATABASE_URL: "{url}"`. The schema command (or, with none, the app the
+  template build starts) and every run give the app these variables. For a
+  compose app, `service:` names the database service; the database keeps
+  its service name, and the front door's service gets the variables filled
+  with that service's address.
 - `schema.command`: the app's own migration command, run from the package
   folder; `schema.inputs`: the migration files. It gets the app's model keys,
   so never put a key or a placeholder for one in `datastore.md` or a compose file.
@@ -432,6 +449,7 @@ decide; it is never a blocker. Once their app has it, set `clock_source: overrid
 and run step 2 again. An app in a box (`runtime: other`) has no run clock yet.
 
 Report: chat link; defaults taken; each Enderis gap you went past and its report id; connection choices and adapters built;
+home-folder paths the runs do not get (`home_config`);
 switched-off services, reasons and lost coverage; eval names; live run link and verdict;
 the clock state and its reason (`run` by injection, `run` by override, `real`
 because the app cannot take it, or `real` because the proof failed, with the host).

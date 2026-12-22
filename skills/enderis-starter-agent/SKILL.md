@@ -1,27 +1,27 @@
 ---
-name: enderis-demo-builder
+name: enderis-starter-agent
 description: >-
-  Build a customer demo in Enderis from a source (a web page, call
+  Build a starter agent in Enderis from a source (a web page, call
   transcripts, customer documents or a folder), or from a default business
-  when there is none: a cited brief, a hosted demo agent, a playground, a chat
+  when there is none: a cited brief, a hosted agent, a playground, a chat
   with the agent, then evals that run in an Enderis workspace. Use when a
   salesperson or engineer at a systems integrator, agency or dev shop asks to
-  build an Enderis demo, create a demo agent, prototype an agent for a
+  create a starter agent, build an Enderis demo, prototype an agent for a
   prospect, turn a discovery call into a demo, or replace a PRD with a working
   example the customer can review.
 ---
 
-# Building a customer demo
+# Building a starter agent
 
-The goal is a working answer to "is this what you mean?" The demo is an
+The goal is a working answer to "is this what you mean?" The result is an
 Enderis workspace with three parts:
 
-- a **hosted demo agent** that Enderis runs (an `agents/<name>.md` file);
+- a **hosted starter agent** that Enderis runs (an `agents/<name>.md` file);
 - a **playground** that models the business and its systems;
 - **evals**, one or more per scenario the business has.
 
 The user first sees the agent working in a chat. The evals come next, behind
-the chat: they are the demo's proof now and the acceptance tests later, when
+the chat: they are the agent's proof now and the acceptance tests later, when
 the real agent is built.
 
 Work in the folder the user gave you (an empty folder is fine) and in the
@@ -54,7 +54,7 @@ The request usually has a line `Source: <source>`. It can be:
 
 ### The default business
 
-With no source, build the demo for **Bee's Plumbing & Heating**, a real
+With no source, build the starter agent for **Bee's Plumbing & Heating**, a real
 family-owned plumbing, heating and electrical company in Seattle,
 Washington. Source `W1` is its FAQ page:
 https://www.beesplumbingandheating.com/about-us/faq/. Fetch it with your web
@@ -75,10 +75,10 @@ Assume these systems. Nothing on the page says the business uses them:
 Before you build anything, tell the user, in these words or close to them:
 
 > You gave no source, so Enderis used a real business from the Pacific
-> Northwest: Bee's Plumbing & Heating in Seattle. The demo assumes it
+> Northwest: Bee's Plumbing & Heating in Seattle. The agent assumes it
 > uses WhatsApp, Google Calendar and Gmail, Stripe, HubSpot and a document
 > library. Those systems are assumptions, not facts from the business. To
-> build the demo for your own business, run this again with your own source:
+> build the starter agent for your own business, run this again with your own source:
 > a web page, a document or a folder.
 
 Put the five systems under **Assumed** in the brief. Facts about the
@@ -96,7 +96,7 @@ this instead of the message above:
 > You gave no source, and the default business's page could not be read, so
 > Enderis invented a small plumbing business. Everything in it is simulated,
 > including its systems: WhatsApp, Google Calendar and Gmail, Stripe, HubSpot
-> and a document library. To build the demo for your own business, run this
+> and a document library. To build the starter agent for your own business, run this
 > again with your own source: a web page, a document or a folder.
 
 ## Folder layout
@@ -107,7 +107,7 @@ discovery/transcripts/*.md        # text call transcripts
 discovery/docs/*                  # customer documents and notes
 research/*                        # saved web research
 brief.md                          # the cited brief, scenarios S1..Sn
-agents/<name>.md                  # the hosted demo agent
+agents/<name>.md                  # the hosted starter agent
 playgrounds/<name>/blueprint.yaml
 playgrounds/<name>/build.py       # the script that writes blueprint.yaml
 playgrounds/<name>/customers.yaml # each customer's records, written by hand
@@ -126,7 +126,7 @@ policy document seeded into `doc_library`).
 
 ## Steps
 
-Steps 1 to 6 get the user to a chat with the demo agent. They need only the
+Steps 1 to 6 get the user to a chat with the starter agent. They need only the
 `enderis` command and the files of the Enderis skills. Steps 7 to 9 run
 behind the chat, without asking for a yes.
 
@@ -206,7 +206,7 @@ what is there; fill only what is missing.
 ### 3. Research, in the background
 
 Research the business on the public web: services, prices, policies, public
-process documents, the systems they use. It improves the demo but must not
+process documents, the systems they use. It improves the agent but must not
 delay the first chat. When you can start a background agent, give it this
 step now and go on to step 4. When you cannot, do this step after step 6.
 
@@ -243,7 +243,7 @@ One paragraph: who the agent serves, on which channel, and what it does. [T1 12:
 - Claims with no source. Each one is a question for the business.
 
 ## Open questions
-- What the material does not answer and the demo cannot guess.
+- What the material does not answer and the agent cannot guess.
 ```
 
 Cite every claim: a transcript timestamp, a document page or section, or a
@@ -382,7 +382,7 @@ Put the last paragraph in every prompt as written. Leave out its WhatsApp
 sentences only when the agent does not listen on WhatsApp.
 
 `credentials_ref: OPENAI_API_KEY` uses the Enderis server's model key, so the
-user needs no key of their own. A demo agent runs on `gpt-6-luna` or
+user needs no key of their own. A starter agent runs on `gpt-6-luna` or
 `gpt-6.1-sol` only: the import stores another model as the closest of the two
 and says so. Every service has an interface named
 `<service>-canonical`; use it. The agent reads the date and time with its
@@ -410,7 +410,7 @@ on. Do not try other browsers. The chat
 waits for messages the user types in the browser, and ends after 3 hours
 with no message.
 
-Tell the user: the chat with the demo agent is open; type what a customer
+Tell the user: the chat with the starter agent is open; type what a customer
 would write. Each reply is drafted for them, and **Autopilot** sends the
 drafts by itself. Say that you are now building the tests behind the chat.
 
@@ -532,7 +532,7 @@ OPENAI_API_KEY`, the server has no model key: tell the user and stop here. Read 
   rubric that is too loose or too strict): fix the eval and import again.
 - **Agent fault**: improve the prompt when the brief has the rule. Leave the
   failure when the rule is an assumption or an open question. An honest
-  failure is part of the demo: it shows the business what still needs a
+  failure is useful: it shows the business what still needs a
   decision.
 
 After a fix to the eval or the prompt, import and run that eval live once

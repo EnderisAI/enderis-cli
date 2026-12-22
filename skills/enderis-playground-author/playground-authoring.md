@@ -56,15 +56,15 @@ you label them as simulated.
    or invented key fails silently. Put a rule the service cannot express in a
    policy document instead of inventing a key.
    **When two services fit,** compare their tools with what your agent
-   actually calls, and prefer the one a starter for a similar business uses.
+   actually calls, and prefer the one a demo agent for a similar business uses.
    For a store, `commerce` holds a real retailer's catalog, stock, promotions,
    appointments, receipts and refunds; `retail` is the fixed tau2-bench
    benchmark world of orders, exchanges and returns.
 3. **Study a stored playground that uses the same services.** Use it for its
-   structure, never its content. First import a starter agent that uses the
+   structure, never its content. First import a demo agent that uses the
    service from **Agents** in the web app, for example
    `retail-rei-assistant` for `commerce`. Then either:
-   - over MCP, call `get_playground { agent_id }` for the starter: it shows
+   - over MCP, call `get_playground { agent_id }` for the demo agent: it shows
      every collection's fields and one sample row, and `get_records` returns
      more rows, filtered with `where` (`category == "backpacks"`); without
      `collection` it searches every collection and groups the matches; the
@@ -72,7 +72,7 @@ you label them as simulated.
      does the same; or
    - with a signed-in CLI (`enderis auth login` first), in a new empty folder
      run `git init`, `mkdir evals` and
-     `enderis pull --agent <starter agent name>`. Pull writes the starter's
+     `enderis pull --agent <demo agent name>`. Pull writes the demo agent's
      playground to `playgrounds/<name>/blueprint.yaml`, its evals beside it,
      and the agent itself to `agents/<name>.md`.
 4. **Research, and save what you find.** Save each source pass as a dated data

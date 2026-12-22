@@ -160,7 +160,9 @@ Then:
     and one answer's replies together at most 6 MiB as JSON.
     Stored messages and evaluator evidence keep it whole; a destination service
     may have its own smaller limit;
-  - escalations name the channel (`escalate(wake["channel"], reason)`);
+  - escalations name the channel (`escalate(wake["channel"], reason)`); a
+    reason keeps up to 20,000 characters (40,000 for all of one answer's
+    reasons), so pass a drafted reply whole;
   - the app's outbox is acknowledged, by message id, only for wakes up to
     `ctx.accepted_through`;
   - an app that is down or crashing raises `AgentError`; an app that does not
@@ -218,6 +220,14 @@ app_env: [NEXT_PUBLIC_SITE_NAME]   # non-secret settings the app needs
   deterministic placeholders shaped for the service's credentials. `NODE_ENV`
   may be listed; `NODE_OPTIONS`, `NODE_PATH` and `NODE_EXTRA_CA_CERTS` are
   Enderis's.
+- `front_door_host` (optional, process or compose `launch` only): the
+  `host[:port]` the app answers on when it refuses any other `Host`, such as
+  the host of its own base-URL setting (`app.example.com` or
+  `localhost:3000`; no scheme or path). The readiness probe sends it as
+  `Host`. The driver gets it as `ENDERIS_APP_HOST` and must send it as the
+  `Host` header itself on every request to `ENDERIS_APP_URL`. Node's `fetch`
+  refuses to set `Host`, so a Node driver uses `http.request`. Built-in
+  drivers, an events driver and an app with no driver do not take it.
 - The driver reads the app's address from `ENDERIS_APP_URL`. Do not list it
   in `settings`, and never list a model key or the gate variable of a simulated
   or switched-off service there: onboarding refuses it.
@@ -457,8 +467,12 @@ ready: /healthz
 - Enderis refuses, and names, what would share or reach state outside the
   run: `container_name`; a volume or network with a fixed `name` or
   `external: true`; a bind mount, build context, extra build context,
-  Dockerfile, `env_file` or secret file outside the repository; an `env_file` path with
-  `..` after a variable; a remote build context; a volume driver with a host path or other than `local`; a mount
+  Dockerfile, `env_file` or secret file outside the repository, including a
+  compose file, `env_file`, `project_directory` or `.env` that an `include`
+  entry reads, and a file a service `extends` from; an `env_file` path with `..`
+  after a variable; an `include` entry's `path`, `env_file` or
+  `project_directory`, or an `extends` `file`, with a variable or `~`; a
+  remote build context or remote `include`; a volume driver with a host path or other than `local`; a mount
   type other than `bind`, `volume`, `tmpfs` or `image`; `network_mode: host`
   or `container:…`; `volumes_from: container:…`; `pid`, `ipc` or `uts` set to
   `host` or `container:…`; `cgroup` or `userns_mode: host`; `provider`; `privileged`, also on a `post_start` or
@@ -528,7 +542,9 @@ cannot load its guard there, so it holds the app in a box:
   makes a certificate authority for the run in memory (no key on disk), adds
   it to each service image's own certificate bundle, and mounts it read-only
   in the run's containers only; the image and this machine do not change.
-  Fixed hosts cover clients that read the image's certificate bundle. When
+  Fixed hosts cover clients that read the image's certificate bundle, and
+  Node, whose `NODE_EXTRA_CA_CERTS` Enderis points at a file that holds only
+  the authority, unless the compose file or image sets that variable. When
   boundaries share a host, each request goes to the one whose declared `url`
   path is the longest prefix of the request path. The
   result lists this use in `served_as_fixed_host`. A pinned certificate, roots built into
@@ -563,18 +579,63 @@ cannot load its guard there, so it holds the app in a box:
   At the edge, it answers a model host over HTTPS with the run's certificate,
   sends each request on unchanged to the real provider through the run's
   proxy, and passes the reply back unchanged. For an app that does not accept
-  the run's certificate, list the SDK's address variables under `model_door`
-  in `launch.compose` (`OPENAI_BASE_URL`, `OPENAI_API_BASE`,
-  `ANTHROPIC_BASE_URL`); the variable then points at a door on the gate that
-  forwards to the address it held, else the provider's own, and records the
-  call. Key headers are never kept; redact paths, scrubbing and the span
-  limits apply as for in-process capture. Formats read: OpenAI Chat
+  the run's certificate, list the base-address variables it reads under
+  `model_door` in `launch.compose`: the SDK's (`OPENAI_BASE_URL`,
+  `OPENAI_API_BASE`, `ANTHROPIC_BASE_URL`) or the app's own (such as
+  `ZEPTOCLAW_PROVIDERS_OPENAI_API_BASE`). The variable then points at a door
+  on the gate that forwards to the HTTPS address it held in the app's
+  environment, and records the call. When it is unset, an SDK variable
+  forwards to its provider's own address. Give an app's own variable the
+  address the app calls when it is unset, as
+  `ZEPTOCLAW_PROVIDERS_OPENAI_API_BASE=https://api.openai.com/v1` (https,
+  a host name and no IP address, user, query or fragment), on a host the app
+  may reach (a model key's host or an `allow:` entry); without one, it gets
+  no door. Reserved names,
+  model keys and boundary variables are refused. Key headers are never
+  kept; redact paths, scrubbing and the span limits apply as for in-process
+  capture. Formats read: OpenAI Chat
   Completions, OpenAI Responses, Anthropic Messages. Without a door, an app
   that refuses the certificate is not recorded on that host, and its first
   call there fails (a known limit; later calls pass on unrecorded). The
   result's `model_capture` names the method per host (`edge`, `model_door`,
   `none`). `enderis test` prints it in one line, and for `none` names the
-  variable to add to `launch.compose.model_door`.
+  variable to add to `launch.compose.model_door`. When an app's own declared
+  variable got no door, it names that variable and the `NAME=https://...`
+  form instead.
+- Model settings kept in the app's database (provider, base URL, key and
+  model are rows the app's admin API creates, and the app reads no key from
+  its environment): list each key under `model_key_placeholder` in
+  `launch.compose`, such as `[OPENAI_API_KEY]`. The app's environment then
+  does not get that key. The
+  driver gets `ENDERIS_MODEL_KEY_PLACEHOLDER_<KEY>`, a placeholder shaped like
+  the key and new for each run, and `ENDERIS_MODEL_DOOR_<VARIABLE>` for each
+  model door. In `start`, write the provider, the base URL and the
+  placeholder through the app's own admin route. The base URL is the model
+  door's address (declare a door under `model_door` even when the app does
+  not read its variable: the SDK's variable for a built-in key, or
+  `NAME=https://<approved host>/<path>` for another key), or the provider's
+  real https address when
+  the app accepts the run's certificate. The edge puts the real key in place
+  of the placeholder only in a whole key header (`Authorization: Bearer`,
+  `x-api-key`, `api-key`) on a call to the key's own host: the SDK's default
+  host for a built-in key, or the hosts the operator approved with
+  `enderis model-keys`. A Google key is refused: its clients send the key in
+  `x-goog-api-key` or the URL, where no swap happens. The real key
+  never enters the app. The run needs model traces on. It stops at start
+  when no door or edge answers the key's host, and stops with the fix when
+  the app refuses the run's certificate there or sends the placeholder to
+  another host the edge answers. A base URL whose host neither the edge nor a
+  door answers cannot be detected: the provider answers 401.
+- The agent's own definition rows (its prompt, tool list, model choice and
+  routing, kept in the app's database): `start` may load them through the
+  app's own routes or its own seed command, never by writing the database.
+  The source must be pinned: a file in the repository, or one in
+  `.enderis/driver/` listed in `files:`. Never write the prompt or pick the
+  model yourself; when the repository has no default, the owner gives it and
+  `driver.md` says so. Users, tickets, conversations and knowledge-base
+  documents are world state: they come from the playground or the datastore
+  seed, never from sample data. Tell the person where the definition came
+  from and that it may differ from production.
 
 Writing the files for such an app (`enderis inspect` reports it as
 `compiled_app`, for Rust, Go, the JVM or .NET):
@@ -699,7 +760,8 @@ CLI's own setup and defaults. Copy `template/terminal/` (section 2), set
 - `driver_imports_app`: call the app's front door from a launched or
   attached app's driver; harness drivers may import it.
 - `driver_reads_model_key`: do not read, set or copy a model key (a built-in
-  one or one listed under `model_keys:`) where the app's process would get it:
+  one or one listed under `model_keys:`) where the app's process would get it
+  (the run placeholder of a key under `model_key_placeholder` is not a key):
   a harness driver's code or `command`, a launched app's `launch.process`, a
   `.env` in the driver folder, or a compose override under `.enderis/`.
   Enderis gives model keys to the app only under their own names. When the
@@ -710,8 +772,9 @@ CLI's own setup and defaults. Copy `template/terminal/` (section 2), set
   the value of a model key. Never put a model key under `app_env:` or
   `settings:`; declare it under `model_keys:`.
 - `onboarding_changed_customer_file`: undo the change. Only the repository
-  owner may keep an edit they made: they delete the baseline file the message
-  names and onboard again. Edits before the first onboard are not checked.
+  owner may keep an edit they made: they run `enderis onboard --accept-changes`
+  at a terminal. You never run it; ask the person to. Edits before the first
+  onboard are not checked.
 - `onboarding_baseline_missing` (unknown): there is no baseline, and a passing
   check never starts one. Only the repository owner onboards again to start it.
 
