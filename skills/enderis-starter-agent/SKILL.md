@@ -2,8 +2,9 @@
 name: enderis-starter-agent
 description: >-
   Build a starter agent in Enderis from a source (a web page, call
-  transcripts, customer documents or a folder), or from a default business
-  when there is none: a cited brief, a hosted agent, a playground, a chat
+  transcripts, customer documents or a folder), or from a plan
+  the user confirmed on the Agents page, or from a default business when there
+  is neither: a cited brief, a hosted agent, a playground, a chat
   with the agent, then evals that run in an Enderis workspace. Use when a
   salesperson or engineer at a systems integrator, agency or dev shop asks to
   create a starter agent, build an Enderis demo, prototype an agent for a
@@ -41,6 +42,34 @@ words:
   line which default you took, and keep going. Stop only for the sign-in
   approval and for a fact no default can supply.
 
+## The plan
+
+A request copied from the Agents page carries a plan that the user already
+confirmed, one line each:
+
+- `Job:` what the agent does and must not do. It is the brief's job and rules.
+  `take it from the source` means the source states the job.
+- `Messages arrive in:` where people write to the agent. `the Enderis chat
+  only` means the agent listens on no service.
+- `Tools:` the systems it uses. A built-in one has its Enderis service in
+  brackets. For one marked `named by me`, look for a built-in service first
+  (`enderis tools schemas` lists them); if there is none, treat it as a system
+  with no built-in service (step 4).
+- `Ask a person:` when the agent must stop and ask one of the business's
+  staff. Make each a rule in the brief. The agent asks a named staff member on
+  one of its own channels, or the user in the direct chat. When it must ask
+  before it replies, change the reply rule in its prompt (step 5) to match.
+
+Give the plan the source id `U1` in `discovery/sources.md` and cite it: these
+lines are the user's words, not assumptions. When a line says `take them from
+the source`, choose the systems from the source. Otherwise use exactly these
+systems: do not add one, swap one or ask about them again. There are two
+exceptions: `doc_library` may hold the business's documents, and a calendar
+comes with its mailbox. Tell the user in one line when you use one. When the job needs a system
+the plan leaves out, put it under **Open questions**.
+
+Without these lines, take the job and the systems from the source.
+
 ## The source
 
 The request usually has a line `Source: <source>`. It can be:
@@ -49,12 +78,17 @@ The request usually has a line `Source: <source>`. It can be:
   `research/`. It is source `W1`.
 - **a document or a folder** of transcripts, documents and notes: the
   material for intake (step 2).
-- **none**: `Source: none`, or no `Source:` line and no files in the
-  folder. Use the default business below.
+- **none, with a plan that has a job**: invent a small business that fits
+  the job. Give it a name that is clearly not a real company, and label all
+  of it simulated, in the brief and in the playground's `description`. Do not
+  use the default business. Tell the user in one line that the business is
+  made up.
+- **none, with no plan**: `Source: none`, or no `Source:` line and no files
+  in the folder. Use the default business below.
 
 ### The default business
 
-With no source, build the starter agent for **Bee's Plumbing & Heating**, a real
+With no source and no plan, build the starter agent for **Bee's Plumbing & Heating**, a real
 family-owned plumbing, heating and electrical company in Seattle,
 Washington. Source `W1` is its FAQ page:
 https://www.beesplumbingandheating.com/about-us/faq/. Fetch it with your web
@@ -194,8 +228,8 @@ export a transcript from their call or meeting tool (Zoom, Teams, Google
 Meet, Gong and most others can), and build from the other material
 meanwhile. Do not transcribe audio.
 
-Write `discovery/sources.md` as a table: source id (`T1`, `D1`, `W1`), kind
-(transcript, document, web), title or file, date, and who was present or who
+Write `discovery/sources.md` as a table: source id (`T1`, `D1`, `W1`, `U1`), kind
+(transcript, document, web, plan), title or file, date, and who was present or who
 wrote it. Every later claim cites these ids. For the default business, the
 table has one row, `W1`.
 
@@ -204,6 +238,8 @@ If the folder already has a brief, research, an agent or a practice world
 what is there; fill only what is missing.
 
 ### 3. Research, in the background
+
+Skip this step for a made-up business.
 
 Research the business on the public web: services, prices, policies, public
 process documents, the systems they use. It improves the agent but must not
@@ -246,8 +282,8 @@ One paragraph: who the agent serves, on which channel, and what it does. [T1 12:
 - What the material does not answer and the agent cannot guess.
 ```
 
-Cite every claim: a transcript timestamp, a document page or section, or a
-web id. A claim with no source goes under **Assumed**. Never move an
+Cite every claim: a transcript timestamp, a document page or section, a
+web id, or `U1` for the plan. A claim with no source goes under **Assumed**. Never move an
 assumption into **Rules** without a source. Never invent a fact a source
 could supply.
 
@@ -378,14 +414,20 @@ reply in the chat. Never answer a WhatsApp message only in your final
 response.
 ```
 
-Put the last paragraph in every prompt as written. Leave out its WhatsApp
-sentences only when the agent does not listen on WhatsApp.
+Put the last paragraph in every prompt. Its WhatsApp sentences are for an
+agent that listens on WhatsApp. For another channel, write the same rule with
+that channel and its reply tool from `enderis tools schemas`. For Gmail: "When
+an email arrives, reply to it in the same thread with
+google_workspace.send_email. Never answer an email only in your final
+response." When the agent listens on no service, keep only the direct chat
+sentence.
 
 `credentials_ref: OPENAI_API_KEY` uses the Enderis server's model key, so the
 user needs no key of their own. A starter agent runs on `gpt-6-luna` or
 `gpt-6.1-sol` only: the import stores another model as the closest of the two
 and says so. Every service has an interface named
-`<service>-canonical`; use it. The agent reads the date and time with its
+`<service>-canonical`; use it, except for QuickBooks, where
+`quickbooks-intuit-mcp` has a named tool for each action. The agent reads the date and time with its
 built-in clock tool, which follows the playground's `epoch`.
 
 ### 6. Import and open the chat
@@ -494,6 +536,25 @@ Do this without asking for a yes, while the user chats.
 
    The agent answers with `whatsapp.send_message` to Tom's number, so grade
    the reply in the `whatsapp` service's added `messages`.
+
+   A customer who writes by email starts the eval in the agent's mailbox. Use
+   `google_workspace:mailbox:<person>` for Gmail and
+   `microsoft_365:mailbox:<person>` for Outlook:
+
+   ```yaml
+   listens: [google_workspace:mailbox:assistant]
+   cast:
+     - person: tom
+       role: user
+       kind: persona
+       persona: cooperative
+       listens: [google_workspace:mailbox:tom]
+       goal: Get a time for a call, then stop.
+   trigger: {kind: message, from: tom, channel: "google_workspace:mailbox:assistant", subject: Question about your service}
+   ```
+
+   Grade that reply in the mail service's added `messages`, in one mailbox:
+   mail keeps a copy per mailbox.
 5. **Import and self-test.** Run
    `enderis import . --acceptance --authored-by coding-agent` and fix every
    error. Then run each eval once on its script:
@@ -546,8 +607,8 @@ once), and start it only on their yes.
 When you are done, report:
 
 - the chat link and the agent name;
-- the defaults you took, including the default business when there was no
-  source;
+- the defaults you took, including the default or made-up business when there
+  was no source;
 - a table of scenarios: id, eval names, scripted result, live result;
 - the **Assumed** claims and **Open questions** from the brief.
 

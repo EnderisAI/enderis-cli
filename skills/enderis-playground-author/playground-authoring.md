@@ -63,7 +63,8 @@ you label them as simulated.
 3. **Study a stored playground that uses the same services.** Use it for its
    structure, never its content. First import a demo agent that uses the
    service from **Agents** in the web app, for example
-   `retail-rei-assistant` for `commerce`. Then either:
+   `cos-langgraph-smart` for `google_workspace` and `slack`. When no demo agent
+   uses the same services, skip to step 4. Then either:
    - over MCP, call `get_playground { agent_id }` for the demo agent: it shows
      every collection's fields and one sample row, and `get_records` returns
      more rows, filtered with `where` (`category == "backpacks"`); without
