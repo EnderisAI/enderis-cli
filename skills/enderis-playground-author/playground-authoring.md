@@ -61,13 +61,14 @@ you label them as simulated.
    appointments, receipts and refunds; `retail` is the fixed tau2-bench
    benchmark world of orders, exchanges and returns.
 3. **Study a stored playground that uses the same services.** Use it for its
-   structure, never its content. First import a demo agent that uses the
-   service from **Agents** in the web app, for example
+   structure, never its content. First ask the person to import a demo agent
+   that uses the service from the **Agents** page in the web app, for example
    `cos-langgraph-smart` for `google_workspace` and `slack`. When no demo agent
    uses the same services, skip to step 4. Then either:
    - over MCP, call `get_playground { agent_id }` for the demo agent: it shows
      every collection's fields and one sample row, and `get_records` returns
-     more rows, filtered with `where` (`category == "backpacks"`); without
+     more rows, filtered with `where` (`"UNREAD" in labelIds` on
+     `messages`); without
      `collection` it searches every collection and groups the matches; the
      CLI's `enderis records --playground <name> [--collection <collection>]`
      does the same; or
