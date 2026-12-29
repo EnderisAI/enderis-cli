@@ -405,7 +405,9 @@ its clock at real speed and cannot follow a clock change, so a callback that
 moves the clock fails for it. When the eval only means something
 if the change happened, add `@assertion(prereq=True)` returning
 `run.intervention("name").completed`. Script `judge.matches` answers in
-`scripted.json` as `intervention_judges`. Rules:
+`scripted.json` as `intervention_judges`. A file takes at most 20 functions, and
+all callbacks of a run share 200 judge calls, so check records before you ask the
+judge. Rules:
 https://enderis.ai/docs/evals/scenario-reference#interventions.
 
 ## Voice agents
